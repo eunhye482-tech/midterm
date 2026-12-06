@@ -3,13 +3,13 @@ const $=id=>document.getElementById(id);let menu='듣기',level='고등',grade=c
 function btn(text,fn,active=false,disabled=false){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=active?'active':'';b.disabled=disabled;return b}
 function nav(id,items,selected,fn){$(id).replaceChildren(...items.map(x=>btn(x,()=>fn(x),x===selected)))}
 function title(e){let [y,m]=e.date.split('-');return `${y}년 ${+m}월 고${currentGrade}`}
-function leave(){if(exam&&!result&&answers.some(Boolean)&&!confirm('작성 중인 답안을 버리고 이동할까요?'))return false;document.querySelector('audio')?.pause();exam=null;return true}
+function leave(){if(exam&&!result&&answers.some(Boolean)&&!confirm('작성 중인 답안을 버리고 이동할까요?'))return false;document.querySelector('audio')?.pause();stopPronunciation();exam=null;return true}
 function render(){nav('menu',['듣기','독해','말하기','문법','쓰기'],menu,x=>{if(leave()){menu=x;render()}});nav('levels',['초등','중등','고등','성인'],level,x=>{if(leave()){level=x;render()}});$('grades').replaceChildren();let c=$('content');c.replaceChildren();if(menu!=='듣기'||level!=='고등'){c.textContent='학습 자료 준비 중';return} [1,2,3].forEach(g=>$('grades').append(btn('고'+g,()=>{if(leave()){if(g!==currentGrade&&g!==3){location.href='../grade'+g+'/index.html';return}grade=g;render()}},g===grade)));if(grade!==currentGrade){c.innerHTML='<article><h2>고'+grade+' 듣기평가</h2>학습 자료 준비 중</article>';return}if(exam){openExam();return}let a=document.createElement('article');a.innerHTML='<h2>고'+currentGrade+' 영어 듣기평가</h2><p class="muted">시험 연도와 월을 선택하세요. 총 16회 · 각 17문항</p>';c.append(a);for(let y of [...new Set(EXAMS.map(e=>e.date.slice(0,4)))].reverse()){let h=document.createElement('h3');h.textContent=y+'년';a.append(h);let row=document.createElement('div');row.className='year';for(let e of EXAMS.filter(e=>e.date.startsWith(y))){let b=btn(+e.date.slice(5)+'월',()=>{exam=e;q=1;answers=Array(17).fill(0);result=null;started=Date.now();openExam()});let sm=document.createElement('small');sm.textContent='듣기 17문항';b.append(sm);row.append(b)}a.append(row)}}
 function fileLinks(target,kinds){for(let [k,label,ext] of kinds){let a=document.createElement('a');a.href=`media/${k}/${exam.id}-${k}.${ext}`;a.download='';a.textContent=label;target.append(a)}}
-function openExam(){let c=$('content');c.replaceChildren();let head=document.createElement('article');head.innerHTML='<div class="examhead"><div><h2>'+title(exam)+' 영어 듣기평가</h2><span class="muted">17문항 · 37점 만점</span></div><button id="back">시험 목록</button></div><label>학생 이름 <input class="field" id="student" placeholder="이름 입력" maxlength="40"></label>';c.append(head);$('student').value=student;$('student').oninput=e=>student=e.target.value;$('back').onclick=()=>{if(leave())render()};let p=document.createElement('article');p.className='player';p.innerHTML='<h3>듣기 음원</h3><audio id="audio" controls preload="metadata" playsinline></audio><div class="controls" id="audioControls"></div><div class="speed" id="speed"></div><div class="links" id="files"></div><div class="muted" id="audioError"></div>';c.append(p);let a=$('audio');a.src=`media/audio/${exam.id}-audio.mp3`;a.onerror=()=>{$('audioError').textContent='음원 파일을 찾을 수 없습니다. 원본 압축을 연결했는지 확인하세요.'};$('audioControls').append(btn('◀ 2초 뒤로',()=>seek(a,-2)),btn('재생 / 일시 정지',()=>{if(a.paused)a.play().catch(()=>{});else a.pause()}),btn('2초 앞으로 ▶',()=>seek(a,2)));let speed=$('speed');speed.append('재생 속도 ');for(let v of [.5,.75,1,1.25,1.5,1.75,2])speed.append(btn(v+'배',()=>{a.playbackRate=v;[...speed.querySelectorAll('button')].forEach(b=>b.classList.toggle('active',b.textContent===v+'배'))},v===1));fileLinks($('files'),[['audio','MP3 다운로드','mp3'],['exam','시험지 다운로드','pdf']]);let test=document.createElement('article');test.id='test';test.innerHTML='<div class="topline"><h3>실전 문제 풀이</h3><span id="count"></span></div><div class="progress"><span id="progress"></span></div><div class="qnav" id="qnav"></div><div class="question" id="question"></div><div class="qfooter"><button id="prev">이전 문제</button><button id="next">다음 문제</button></div><div style="margin-top:20px"><button class="primary" id="submit" style="width:100%">시험 제출 및 자동 채점</button></div>';c.append(test);$('prev').onclick=()=>{if(q>1){q--;showQ()}};$('next').onclick=()=>{if(q<17){q++;showQ()}};$('submit').onclick=submit;showQ()}
+function openExam(){stopPronunciation();let c=$('content');c.replaceChildren();let head=document.createElement('article');head.innerHTML='<div class="examhead"><div><h2>'+title(exam)+' 영어 듣기평가</h2><span class="muted">17문항 · 37점 만점</span></div><button id="back">시험 목록</button></div><label>학생 이름 <input class="field" id="student" placeholder="이름 입력" maxlength="40"></label>';c.append(head);$('student').value=student;$('student').oninput=e=>student=e.target.value;$('back').onclick=()=>{if(leave())render()};let p=document.createElement('article');p.className='player';p.innerHTML='<h3>듣기 음원</h3><audio id="audio" controls preload="metadata" playsinline></audio><div class="controls" id="audioControls"></div><div class="speed" id="speed"></div><div class="links" id="files"></div><div class="muted" id="audioError"></div>';c.append(p);let a=$('audio');a.src=`media/audio/${exam.id}-audio.mp3`;a.onerror=()=>{$('audioError').textContent='음원 파일을 찾을 수 없습니다. 원본 압축을 연결했는지 확인하세요.'};$('audioControls').append(btn('◀ 2초 뒤로',()=>seek(a,-2)),btn('재생 / 일시 정지',()=>{if(a.paused)a.play().catch(()=>{});else a.pause()}),btn('2초 앞으로 ▶',()=>seek(a,2)));let speed=$('speed');speed.append('재생 속도 ');for(let v of [.5,.75,1,1.25,1.5,1.75,2])speed.append(btn(v+'배',()=>{a.playbackRate=v;[...speed.querySelectorAll('button')].forEach(b=>b.classList.toggle('active',b.textContent===v+'배'))},v===1));fileLinks($('files'),[['audio','MP3 다운로드','mp3'],['exam','시험지 다운로드','pdf']]);let test=document.createElement('article');test.id='test';test.innerHTML='<div class="topline"><h3>실전 문제 풀이</h3><span id="count"></span></div><div class="progress"><span id="progress"></span></div><div class="qnav" id="qnav"></div><div class="question" id="question"></div><div class="qfooter"><button id="prev">이전 문제</button><button id="next">다음 문제</button></div><div style="margin-top:20px"><button class="primary" id="submit" style="width:100%">시험 제출 및 자동 채점</button></div>';c.append(test);$('prev').onclick=()=>{if(q>1){q--;showQ()}};$('next').onclick=()=>{if(q<17){q++;showQ()}};$('submit').onclick=submit;showQ()}
 function showQ(){let count=answers.filter(Boolean).length;$('count').textContent=count+' / 17 완료';$('progress').style.width=count/17*100+'%';$('qnav').replaceChildren();for(let n=1;n<=17;n++){let b=btn(n+(answers[n-1]?' ✓':''),()=>{q=n;showQ()},q===n);if(answers[n-1])b.classList.add('done');$('qnav').append(b)}let box=$('question');box.replaceChildren();let h=document.createElement('h3');h.textContent=q+'번 · '+exam.points[q-1]+'점';box.append(h);let img=document.createElement('img');img.src=`questions/${exam.id}-${q}.png`;img.alt=q+'번 실제 시험 문제';box.append(img);let opts=document.createElement('div');opts.className='choices';for(let n=1;n<=5;n++)opts.append(btn('①②③④⑤'[n-1],()=>{answers[q-1]=n;showQ()},answers[q-1]===n));box.append(opts);$('prev').disabled=q===1;$('next').disabled=q===17}
 function submit(){if(!student.trim()){alert('결과지에 표시할 학생 이름을 입력하세요.');$('student').focus();return}let missing=answers.filter(x=>!x).length;if(!confirm(missing?`미응답 ${missing}문항이 있습니다. 제출하시겠습니까?`:'답안을 제출하고 채점할까요?'))return;document.querySelector('audio')?.pause();result={name:student.trim(),title:title(exam),date:new Date().toLocaleString('ko-KR'),elapsed:Math.floor((Date.now()-started)/1000),rows:answers.map((v,i)=>({n:i+1,v,k:exam.key[i],p:exam.points[i],ok:v===exam.key[i]}))};result.correct=result.rows.filter(r=>r.ok).length;result.score=result.rows.reduce((s,r)=>s+(r.ok?r.p:0),0);showResult()}
-function showResult(){let t=$('test');t.replaceChildren();let h=document.createElement('h2');h.textContent='채점 결과';t.append(h);let nm=document.createElement('p');nm.textContent=result.name+' · '+result.title+' · '+result.date;t.append(nm);let score=document.createElement('div');score.className='score';score.textContent=result.score+' / 37점';t.append(score);let desc=document.createElement('p');desc.textContent=`정답 ${result.correct}개 · 오답/미응답 ${17-result.correct}개 · 정답률 ${Math.round(result.correct/17*100)}% · 소요 ${Math.floor(result.elapsed/60)}분 ${result.elapsed%60}초`;t.append(desc);let table=document.createElement('div');table.innerHTML='<div class="resultrow"><b>번호</b><b>내 답</b><b>정답</b><b>결과</b></div>';for(let r of result.rows){let row=document.createElement('div');row.className='resultrow';for(let v of [r.n,r.v||'미응답',r.k,r.ok?'정답':'오답']){let s=document.createElement('span');s.textContent=v;row.append(s)}row.lastChild.className=r.ok?'good':'bad';table.append(row)}t.append(table);let b=document.createElement('div');b.className='resultbuttons';b.style.marginTop='16px';b.append(btn('결과 이미지 저장',saveResult),btn('선생님께 결과 공유',shareResult),btn('다시 시험 보기',()=>{if(confirm('새 시험을 시작할까요?')){answers=Array(17).fill(0);result=null;q=1;started=Date.now();openExam()}}));t.append(b);let note=document.createElement('p');note.className='notice';note.textContent='공유 버튼은 지원되는 기기에서 카카오톡 등 공유 앱 선택 화면을 엽니다. 지원하지 않는 경우 이미지 저장 후 선생님께 직접 전송하세요.';t.append(note);let links=document.createElement('div');links.className='links';fileLinks(links,[['answers','정답지 다운로드','pdf'],['listening','대본 다운로드','pdf']]);t.append(links);let s=document.createElement('article');s.innerHTML='<h2>대본 및 오답 학습</h2><p class="muted">빈칸에 영어를 입력하고 정답을 확인하세요. 영어 단어나 문장 듣기를 누르면 발음이 나옵니다.</p><div class="controls" id="qs"></div><div id="sentences"></div>';$('content').append(s);Object.keys(exam.questions).forEach(k=>$('qs').append(btn(k==='16'?'16~17번':k+'번',()=>show(exam,k))));show(exam,Object.keys(exam.questions)[0]);t.scrollIntoView({behavior:'smooth',block:'start'})}
+function showResult(){let t=$('test');t.replaceChildren();let h=document.createElement('h2');h.textContent='채점 결과';t.append(h);let nm=document.createElement('p');nm.textContent=result.name+' · '+result.title+' · '+result.date;t.append(nm);let score=document.createElement('div');score.className='score';score.textContent=result.score+' / 37점';t.append(score);let desc=document.createElement('p');desc.textContent=`정답 ${result.correct}개 · 오답/미응답 ${17-result.correct}개 · 정답률 ${Math.round(result.correct/17*100)}% · 소요 ${Math.floor(result.elapsed/60)}분 ${result.elapsed%60}초`;t.append(desc);let table=document.createElement('div');table.innerHTML='<div class="resultrow"><b>번호</b><b>내 답</b><b>정답</b><b>결과</b></div>';for(let r of result.rows){let row=document.createElement('div');row.className='resultrow';for(let v of [r.n,r.v||'미응답',r.k,r.ok?'정답':'오답']){let s=document.createElement('span');s.textContent=v;row.append(s)}row.lastChild.className=r.ok?'good':'bad';table.append(row)}t.append(table);let b=document.createElement('div');b.className='resultbuttons';b.style.marginTop='16px';b.append(btn('결과 이미지 저장',saveResult),btn('선생님께 결과 공유',shareResult),btn('다시 시험 보기',()=>{if(confirm('새 시험을 시작할까요?')){answers=Array(17).fill(0);result=null;q=1;started=Date.now();openExam()}}));t.append(b);let note=document.createElement('p');note.className='notice';note.textContent='공유 버튼은 지원되는 기기에서 카카오톡 등 공유 앱 선택 화면을 엽니다. 지원하지 않는 경우 이미지 저장 후 선생님께 직접 전송하세요.';t.append(note);let links=document.createElement('div');links.className='links';fileLinks(links,[['answers','정답지 다운로드','pdf'],['listening','대본 다운로드','pdf']]);t.append(links);let s=document.createElement('article');s.innerHTML='<h2>대본 및 오답 학습</h2><p class="muted">빈칸을 누르면 정답 발음을 들을 수 있습니다. 영어를 입력한 뒤 정답을 확인하세요.</p><div class="controls" id="qs"></div><div id="sentences"></div>';$('content').append(s);Object.keys(exam.questions).forEach(k=>$('qs').append(btn(k==='16'?'16~17번':k+'번',()=>show(exam,k))));show(exam,Object.keys(exam.questions)[0]);t.scrollIntoView({behavior:'smooth',block:'start'})}
 function resultCanvas(){let c=document.createElement('canvas');c.width=1000;c.height=1540;let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#142b48';x.fillRect(0,0,1000,180);x.fillStyle='#fff';x.font='bold 36px sans-serif';x.fillText('ENGLISH STUDY CENTER',55,65);x.font='28px sans-serif';x.fillText(result.title+' 영어 듣기평가 결과',55,125);x.fillStyle='#172b45';x.font='bold 35px sans-serif';x.fillText(result.name.slice(0,25),55,240);x.font='24px sans-serif';x.fillText(result.date,55,285);x.font='bold 66px sans-serif';x.fillText(result.score+' / 37점',55,380);x.font='26px sans-serif';x.fillText(`정답 ${result.correct}/17 · 정답률 ${Math.round(result.correct/17*100)}% · 소요 ${Math.floor(result.elapsed/60)}분 ${result.elapsed%60}초`,55,435);let cols=[100,325,550,790];x.fillStyle='#eaf1f8';x.fillRect(55,480,890,52);x.fillStyle='#172b45';x.font='bold 26px sans-serif';['번호','내 답','정답','결과'].forEach((v,i)=>x.fillText(v,cols[i],515));result.rows.forEach((r,i)=>{let y=550+i*50;if(i%2===0){x.fillStyle='#f5f7fa';x.fillRect(55,y-15,890,50)}x.font='26px sans-serif';[r.n,r.v||'미응답',r.k,r.ok?'정답':'오답'].forEach((v,j)=>{x.fillStyle=j===3?(r.ok?'#167347':'#b42318'):'#172b45';x.fillText(String(v),cols[j],y+19)})});x.fillStyle='#66798d';x.font='22px sans-serif';x.fillText('학생용 학습 결과 · 듣기 17문항',55,1480);return c}
 function saveResult(){let a=document.createElement('a');a.download=`${exam.date}-듣기결과.png`;a.href=resultCanvas().toDataURL('image/png');a.click()}
 async function shareResult(){const image=resultCanvas().toDataURL('image/png');const bytes=Uint8Array.from(atob(image.split(',')[1]),c=>c.charCodeAt(0));let file=new File([bytes],`${exam.date}-듣기결과.png`,{type:'image/png'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'영어 듣기평가 결과'});return}}catch(e){if(e.name==='AbortError')return}saveResult();alert('결과 이미지가 저장됩니다. 카카오톡 등에서 선생님께 첨부해 보내세요.')}
@@ -18,7 +18,78 @@ function blanks(t){let m=[...t.matchAll(/\b[a-zA-Z][a-zA-Z-]{4,}\b/g)].filter(x=
 function seek(audio, seconds){
   if (Number.isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + seconds));
 }
-function say(w){if(!('speechSynthesis'in window)){alert('이 브라우저는 발음 재생을 지원하지 않습니다.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}
+const pronunciationBase = new URL('media/pronunciation/', document.currentScript.src);
+let pronunciationRequest = 0;
+let pronunciationAudio;
+let activeSpeech;
+
+function stopPronunciation() {
+  pronunciationRequest++;
+  pronunciationAudio?.pause();
+  pronunciationAudio = null;
+  if (activeSpeech) {
+    activeSpeech = null;
+    window.speechSynthesis?.cancel?.();
+  }
+}
+
+function say(text, useRecording = false) {
+  stopPronunciation();
+  const request = pronunciationRequest;
+  const status = $('pronunciationStatus');
+  status.textContent = '';
+  const reportError = () => {
+    if (request === pronunciationRequest) {
+      status.textContent = '발음을 재생하지 못했습니다. 다시 눌러 시도해 주세요.';
+    }
+  };
+  const synthesize = () => {
+    if (request !== pronunciationRequest) return;
+    try {
+      const synthesis = window.speechSynthesis;
+      if (typeof synthesis?.speak !== 'function' ||
+          typeof window.SpeechSynthesisUtterance !== 'function') {
+        reportError();
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = .9;
+      // Read the current list each time. Android may populate it after the first tap.
+      const voices = synthesis.getVoices?.() ?? [];
+      const voice = voices.find(item => /^en[-_]US$/i.test(item.lang)) ??
+        voices.find(item => /^en(?:[-_]|$)/i.test(item.lang));
+      if (voice) utterance.voice = voice;
+      utterance.onend = () => {
+        if (activeSpeech === utterance) activeSpeech = null;
+      };
+      utterance.onerror = () => {
+        utterance.onend();
+        reportError();
+      };
+      activeSpeech = utterance;
+      synthesis.speak(utterance);
+    } catch {
+      activeSpeech = null;
+      reportError();
+    }
+  };
+  if (!useRecording) {
+    synthesize();
+    return;
+  }
+  const audio = new Audio(new URL(text.toLowerCase() + '.mp3', pronunciationBase));
+  pronunciationAudio = audio;
+  const fallback = () => {
+    if (pronunciationAudio !== audio) return;
+    pronunciationAudio = null;
+    audio.pause();
+    synthesize();
+  };
+  audio.addEventListener('error', fallback, { once: true });
+  // Start inside the click handler to preserve mobile playback permission.
+  audio.play()?.catch(fallback);
+}
 function translate(r,el){el.hidden=!el.hidden;if(!el.hidden)el.textContent=r.ko||'직접 작성한 한국어 해석이 아직 등록되지 않았습니다.'}
 function appendSpokenWords(line, text) {
   const words = /[A-Za-z]+(?:[’'-][A-Za-z]+)*/g;
@@ -58,9 +129,12 @@ function appendDictationBlank(line, answer, number) {
     feedback.textContent = typed.toLowerCase() === answer.toLowerCase()
       ? '정답' : '정답은 ' + answer;
     input.value = answer;
-    say(answer);
+    say(answer, true);
   };
-  input.addEventListener('click', event => event.stopPropagation());
+  input.addEventListener('click', event => {
+    event.stopPropagation();
+    say(answer, true);
+  });
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter') check(event);
   });
@@ -71,6 +145,7 @@ function appendDictationBlank(line, answer, number) {
 }
 
 function show(examData, question) {
+  stopPronunciation();
   const box = $('sentences');
   box.replaceChildren();
   const activeLabel = question === '16' ? '16~17번' : question + '번';
@@ -78,6 +153,10 @@ function show(examData, question) {
     button.classList.toggle('active', button.textContent === activeLabel);
   }
   box.append(btn('빈칸 다시 가리기', () => show(examData, question)));
+  const pronunciationStatus = document.createElement('div');
+  pronunciationStatus.id = 'pronunciationStatus';
+  pronunciationStatus.setAttribute('role', 'status');
+  box.append(pronunciationStatus);
 
   for (const row of examData.questions[question]) {
     const sentence = document.createElement('div');
