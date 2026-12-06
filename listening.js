@@ -73,91 +73,61 @@ function resultCanvas(){let c=document.createElement('canvas');c.width=1000;c.he
 function saveResult(){let a=document.createElement('a');a.download=`${exam.date}-듣기결과.png`;a.href=resultCanvas().toDataURL('image/png');a.click()}
 async function shareResult(){const image=resultCanvas().toDataURL('image/png');const bytes=Uint8Array.from(atob(image.split(',')[1]),c=>c.charCodeAt(0));let file=new File([bytes],`${exam.date}-듣기결과.png`,{type:'image/png'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'영어 듣기평가 결과'});return}}catch(e){if(e.name==='AbortError')return}saveResult();alert('결과 이미지가 저장됩니다. 카카오톡 등에서 선생님께 첨부해 보내세요.')}
 const stop=new Set('about after again also always another because before being could every first found going great hello here into just know like many more most much must never only other really right said same school should some still such take than that their them then there these they thing think this those through time today very want well were what when where which while will with would your students everyone thank please'.split(' '));
-function blanks(t){let m=[...t.matchAll(/\b[a-zA-Z][a-zA-Z-]{4,}\b/g)].filter(x=>!stop.has(x[0].toLowerCase())&&x[0][0]===x[0][0].toLowerCase());return m.sort((a,b)=>b[0].length-a[0].length).slice(0,t.length>95?2:1).sort((a,b)=>a.index-b.index)}
+function spokenWords(text) {
+  return text.matchAll(/[A-Za-z]+(?:[’'-][A-Za-z]+)*/g);
+}
+function normalizeWord(text) {
+  return text.toLowerCase().replaceAll('’', "'");
+}
+function wordPronunciationPath(text) {
+  return 'words/' + normalizeWord(text).replaceAll("'", '_') + '.mp3';
+}
+function sentencePronunciationPath(examId, question, index) {
+  return `sentences/${examId}/${question}-${index + 1}.mp3`;
+}
+function blanks(text) {
+  return [...spokenWords(text)]
+    .filter(([word]) => word.replace(/[’']/g, '').length >= 5 && word[0] === word[0].toLowerCase()
+      && !stop.has(normalizeWord(word)))
+    .sort((a, b) => b[0].length - a[0].length)
+    .slice(0, text.length > 95 ? 2 : 1)
+    .sort((a, b) => a.index - b.index);
+}
 function seek(audio, seconds){
   if (Number.isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + seconds));
 }
-const pronunciationBase = new URL('media/pronunciation/', document.currentScript.src);
-let pronunciationRequest = 0;
+const pronunciationBase = new URL('media/pronunciation/us-english/', document.currentScript.src);
 let pronunciationAudio;
-let activeSpeech;
 
 function stopPronunciation() {
-  pronunciationRequest++;
-  pronunciationAudio?.pause();
+  const previous = pronunciationAudio;
   pronunciationAudio = null;
-  if (activeSpeech) {
-    activeSpeech = null;
-    window.speechSynthesis?.cancel?.();
-  }
+  previous?.pause();
 }
 
-function say(text, useRecording = false) {
+function playPronunciation(path) {
   stopPronunciation();
-  const request = pronunciationRequest;
   const status = $('pronunciationStatus');
   status.textContent = '';
-  const reportError = () => {
-    if (request === pronunciationRequest) {
-      status.textContent = '발음을 재생하지 못했습니다. 다시 눌러 시도해 주세요.';
-    }
-  };
-  const synthesize = () => {
-    if (request !== pronunciationRequest) return;
-    try {
-      const synthesis = window.speechSynthesis;
-      if (typeof synthesis?.speak !== 'function' ||
-          typeof window.SpeechSynthesisUtterance !== 'function') {
-        reportError();
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
-      utterance.rate = .9;
-      // Read the current list each time. Android may populate it after the first tap.
-      const voices = synthesis.getVoices?.() ?? [];
-      const voice = voices.find(item => /^en[-_]US$/i.test(item.lang)) ??
-        voices.find(item => /^en(?:[-_]|$)/i.test(item.lang));
-      if (voice) utterance.voice = voice;
-      utterance.onend = () => {
-        if (activeSpeech === utterance) activeSpeech = null;
-      };
-      utterance.onerror = () => {
-        utterance.onend();
-        reportError();
-      };
-      activeSpeech = utterance;
-      synthesis.speak(utterance);
-    } catch {
-      activeSpeech = null;
-      reportError();
-    }
-  };
-  if (!useRecording) {
-    synthesize();
-    return;
-  }
-  const audio = new Audio(new URL(text.toLowerCase() + '.mp3', pronunciationBase));
+  const audio = new Audio(new URL(path, pronunciationBase));
   pronunciationAudio = audio;
-  const fallback = () => {
+  const reportError = () => {
     if (pronunciationAudio !== audio) return;
-    pronunciationAudio = null;
-    audio.pause();
-    synthesize();
+    stopPronunciation();
+    status.textContent = '발음을 재생하지 못했습니다. 다시 눌러 시도해 주세요.';
   };
-  audio.addEventListener('error', fallback, { once: true });
-  // Start inside the click handler to preserve mobile playback permission.
-  audio.play()?.catch(fallback);
+  audio.addEventListener('error', reportError, { once: true });
+  // Call play directly from the click or key event so mobile browsers permit playback.
+  audio.play()?.catch(reportError);
 }
 function translate(r,el){el.hidden=!el.hidden;if(!el.hidden)el.textContent=r.ko||'직접 작성한 한국어 해석이 아직 등록되지 않았습니다.'}
 function appendSpokenWords(line, text) {
-  const words = /[A-Za-z]+(?:[’'-][A-Za-z]+)*/g;
   let position = 0;
-  for (const word of text.matchAll(words)) {
+  for (const word of spokenWords(text)) {
     line.append(text.slice(position, word.index));
     const control = btn(word[0], event => {
       event.stopPropagation();
-      say(word[0]);
+      playPronunciation(wordPronunciationPath(word[0]));
     });
     control.className = 'spoken-word';
     control.setAttribute('aria-label', word[0] + ' 발음');
@@ -185,14 +155,14 @@ function appendDictationBlank(line, answer, number) {
   const check = event => {
     event.stopPropagation();
     const typed = input.value.trim();
-    feedback.textContent = typed.toLowerCase() === answer.toLowerCase()
+    feedback.textContent = normalizeWord(typed) === normalizeWord(answer)
       ? '정답' : '정답은 ' + answer;
     input.value = answer;
-    say(answer, true);
+    playPronunciation(wordPronunciationPath(answer));
   };
   input.addEventListener('click', event => {
     event.stopPropagation();
-    say(answer, true);
+    playPronunciation(wordPronunciationPath(answer));
   });
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter') check(event);
@@ -217,7 +187,7 @@ function show(examData, question) {
   pronunciationStatus.setAttribute('role', 'status');
   box.append(pronunciationStatus);
 
-  for (const row of examData.questions[question]) {
+  for (const [rowIndex, row] of examData.questions[question].entries()) {
     const sentence = document.createElement('div');
     sentence.className = 'sentence';
     sentence.tabIndex = 0;
@@ -239,7 +209,7 @@ function show(examData, question) {
     translation.setAttribute('aria-expanded', 'false');
     const listen = btn('문장 듣기', event => {
       event.stopPropagation();
-      say(row.text);
+      playPronunciation(sentencePronunciationPath(examData.id, question, rowIndex));
     });
     actions.append(listen, translation);
 

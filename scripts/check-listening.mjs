@@ -4,8 +4,9 @@ import { runInNewContext } from 'node:vm';
 
 const file = path => new URL(path, import.meta.url);
 const script = readFileSync(file('../listening.js'), 'utf8');
-const blankSelection = script.slice(script.indexOf('const stop='), script.indexOf('function seek'));
-const blanks = runInNewContext(blankSelection + '\nblanks');
+const pronunciationHelpers = script.slice(script.indexOf('const stop='), script.indexOf('function seek'));
+const { spokenWords, wordPronunciationPath, sentencePronunciationPath } = runInNewContext(
+  pronunciationHelpers + '\n({ spokenWords, wordPronunciationPath, sentencePronunciationPath })');
 const loadExams = grade => {
   const page = readFileSync(file(`../grade${grade}/index.html`), 'utf8');
   return JSON.parse(page.match(/window\.EXAMS=(\[.*?\]);?<\/script>/s)[1]);
@@ -67,12 +68,17 @@ for (const { id, key, points } of grade3) {
 }
 
 const words = new Set();
+let sentenceCount = 0;
 for (const exam of [...loadExams(1), ...grade2, ...grade3]) {
-  for (const row of Object.values(exam.questions).flat()) {
-    for (const [word] of blanks(row.text)) words.add(word.toLowerCase());
+  for (const [question, rows] of Object.entries(exam.questions)) {
+    for (const [index, { text }] of rows.entries()) {
+      checkAsset(`../media/pronunciation/us-english/${sentencePronunciationPath(exam.id, question, index)}`);
+      sentenceCount++;
+      for (const [word] of spokenWords(text)) words.add(wordPronunciationPath(word));
+    }
   }
 }
-for (const word of words) {
-  checkAsset(`../media/pronunciation/${word}.mp3`);
+for (const path of words) {
+  checkAsset(`../media/pronunciation/us-english/${path}`);
 }
-console.log(`고3 ${grade3.length}회분 시험 자료 및 고1~고3 빈칸 발음 MP3 ${words.size}개 확인`);
+console.log(`고3 ${grade3.length}회분 시험 자료 및 고1~고3 발음 MP3 확인 (단어 ${words.size}개, 문장 ${sentenceCount}개)`);
