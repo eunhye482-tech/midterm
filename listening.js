@@ -7,11 +7,14 @@ function leave(){if(exam&&!result&&answers.some(Boolean)&&!confirm('작성 중�
 function render() {
   nav('menu', ['문법', '독해', '말하기', '쓰기', '듣기'], menu, item => {
     if (leave()) {
+      if (item !== menu) {
+        if (item === '독해') level = '초등';
+        else if (menu === '독해') level = '고등';
+      }
       menu = item;
       render();
     }
   });
-  $('levels').style.display = menu === '독해' ? 'none' : '';
   nav('levels', ['초등', '중등', '고등', '성인'], level, item => {
     if (leave()) {
       level = item;
@@ -19,10 +22,9 @@ function render() {
     }
   });
   $('grades').replaceChildren();
-  $('grades').style.display = menu === '독해' ? 'none' : '';
   const content = $('content');
   content.replaceChildren();
-  if (menu === '독해') {
+  if (menu === '독해' && level === '초등') {
     const reading = document.createElement('iframe');
     reading.src = '/4/';
     reading.title = '독해';
