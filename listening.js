@@ -8,7 +8,7 @@ function render() {
   nav('menu', ['문법', '독해', '말하기', '쓰기', '듣기'], menu, item => {
     if (leave()) {
       if (item !== menu) {
-        if (item === '독해') level = '초등';
+        if (item === '독해') level = null;
         else if (menu === '독해') level = '고등';
       }
       menu = item;
@@ -24,6 +24,10 @@ function render() {
   $('grades').replaceChildren();
   const content = $('content');
   content.replaceChildren();
+  if (menu === '독해' && level === null) {
+    content.textContent = '학습 단계를 선택하세요.';
+    return;
+  }
   if (menu === '독해' && level === '초등') {
     const reading = document.createElement('iframe');
     reading.src = '/4/';
