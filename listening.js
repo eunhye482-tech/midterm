@@ -15,7 +15,8 @@ function render() {
       render();
     }
   });
-  nav('levels', ['초등', '중등', '고등', '성인'], level, item => {
+  const levels = menu === '독해' ? ['초급', '중급', '고급'] : ['초등', '중등', '고등', '성인'];
+  nav('levels', levels, level, item => {
     if (leave()) {
       level = item;
       render();
@@ -24,24 +25,24 @@ function render() {
   $('grades').replaceChildren();
   const content = $('content');
   content.replaceChildren();
-  if (menu === '독해' && level === null) {
-    content.textContent = '학습 단계를 선택하세요.';
+  content.style.gridColumn = menu === '독해' ? '1 / -1' : '';
+  if (menu === '독해') {
+    const heading = document.createElement('h2');
+    heading.textContent = '독해';
+    content.append(heading);
+    if (level === '초급') {
+      const reading = document.createElement('iframe');
+      reading.src = '/4/?embedded=1';
+      reading.title = '독해';
+      reading.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+      content.append(reading);
+    } else {
+      const message = document.createElement('p');
+      message.textContent = level ? '학습 자료 준비 중' : '난이도를 선택하세요.';
+      content.append(message);
+    }
     return;
   }
-  if (menu === '독해' && level === '초등') {
-    const reading = document.createElement('iframe');
-    reading.src = '/4/';
-    reading.title = '독해';
-    reading.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
-    reading.addEventListener('load', () => {
-      const heading = reading.contentDocument?.querySelector('#study h1');
-      if (heading?.textContent === '영어독해 연습') heading.textContent = '독해';
-    });
-    content.style.gridColumn = '1 / -1';
-    content.append(reading);
-    return;
-  }
-  content.style.gridColumn = '';
   if (menu !== '듣기' || level !== '고등') {
     content.textContent = '학습 자료 준비 중';
     return;
