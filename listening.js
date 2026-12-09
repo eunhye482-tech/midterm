@@ -1,5 +1,6 @@
 const currentGrade = Number(document.documentElement.dataset.grade);
 const $=id=>document.getElementById(id);let menu='듣기',level='고등',exam=null,q=1,answers=Array(17).fill(0),started=0,result=null,student='';
+let middleGrammarGrade = null;
 function btn(text,fn,active=false,disabled=false){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=active?'active':'';b.disabled=disabled;return b}
 function nav(id,items,selected,fn){$(id).replaceChildren(...items.map(x=>btn(x,()=>fn(x),x===selected)))}
 function title(e){let [y,m]=e.date.split('-');return `${y}년 ${+m}월 고${currentGrade}${e.kind ? ' ' + e.kind : ''}`}
@@ -8,8 +9,9 @@ function render() {
   nav('menu', ['문법', '독해', '말하기', '쓰기', '듣기'], menu, item => {
     if (leave()) {
       if (item !== menu) {
-        if (item === '독해') level = null;
-        else if (menu === '독해') level = '고등';
+        if (item === '독해' || item === '문법') level = null;
+        else if (menu === '독해' || menu === '문법') level = '고등';
+        middleGrammarGrade = null;
       }
       menu = item;
       render();
@@ -18,6 +20,7 @@ function render() {
   const levels = menu === '독해' ? ['초급', '중급', '고급'] : ['초등', '중등', '고등', '성인'];
   nav('levels', levels, level, item => {
     if (leave()) {
+      if (level !== item) middleGrammarGrade = null;
       level = item;
       render();
     }
@@ -41,6 +44,33 @@ function render() {
       message.textContent = level ? '학습 자료 준비 중' : '난이도를 선택하세요.';
       content.append(message);
     }
+    return;
+  }
+  if (menu === '문법') {
+    const heading = document.createElement('h2');
+    heading.textContent = '문법';
+    content.append(heading);
+    if (level === '중등') {
+      for (const grade of [1, 2, 3]) {
+        $('grades').append(btn(grade + '학년', () => {
+          if (middleGrammarGrade === grade) return;
+          middleGrammarGrade = grade;
+          render();
+        }, middleGrammarGrade === grade));
+      }
+      if (middleGrammarGrade === 3) {
+        const grammar = document.createElement('iframe');
+        grammar.src = '/midterm/grammar/middle3.html';
+        grammar.title = '중등 3학년 문법';
+        grammar.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+        content.append(grammar);
+        return;
+      }
+    }
+    const message = document.createElement('p');
+    message.textContent = level === null ? '학습 단계를 선택하세요.'
+      : level === '중등' && middleGrammarGrade === null ? '학년을 선택하세요.' : '학습 자료 준비 중';
+    content.append(message);
     return;
   }
   if (menu !== '듣기' || level !== '고등') {
