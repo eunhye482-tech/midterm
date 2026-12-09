@@ -5,12 +5,13 @@ function nav(id,items,selected,fn){$(id).replaceChildren(...items.map(x=>btn(x,(
 function title(e){let [y,m]=e.date.split('-');return `${y}년 ${+m}월 고${currentGrade}${e.kind ? ' ' + e.kind : ''}`}
 function leave(){if(exam&&!result&&answers.some(Boolean)&&!confirm('작성 중인 답안을 버리고 이동할까요?'))return false;document.querySelector('audio')?.pause();stopPronunciation();exam=null;return true}
 function render() {
-  nav('menu', ['듣기', '독해', '말하기', '문법', '쓰기'], menu, item => {
+  nav('menu', ['문법', '독해', '말하기', '쓰기', '듣기'], menu, item => {
     if (leave()) {
       menu = item;
       render();
     }
   });
+  $('levels').style.display = menu === '독해' ? 'none' : '';
   nav('levels', ['초등', '중등', '고등', '성인'], level, item => {
     if (leave()) {
       level = item;
@@ -18,8 +19,23 @@ function render() {
     }
   });
   $('grades').replaceChildren();
+  $('grades').style.display = menu === '독해' ? 'none' : '';
   const content = $('content');
   content.replaceChildren();
+  if (menu === '독해') {
+    const reading = document.createElement('iframe');
+    reading.src = '/4/';
+    reading.title = '독해';
+    reading.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+    reading.addEventListener('load', () => {
+      const heading = reading.contentDocument?.querySelector('#study h1');
+      if (heading?.textContent === '영어독해 연습') heading.textContent = '독해';
+    });
+    content.style.gridColumn = '1 / -1';
+    content.append(reading);
+    return;
+  }
+  content.style.gridColumn = '';
   if (menu !== '듣기' || level !== '고등') {
     content.textContent = '학습 자료 준비 중';
     return;
