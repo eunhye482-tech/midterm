@@ -1,3 +1,11 @@
+const guestMode = !document.querySelector('meta[name="midterm-account"]')?.content;
+if (guestMode) {
+  window.midtermGuestStorage = new Map();
+  addEventListener('pagehide', () => window.midtermGuestStorage.clear());
+  addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+  });
+}
 const currentGrade = Number(document.documentElement.dataset.grade);
 const $=id=>document.getElementById(id);let menu='듣기',level='고등',exam=null,q=1,answers=Array(17).fill(0),started=0,result=null,student='';
 let middleGrammarGrade = null;
@@ -35,7 +43,7 @@ function render() {
     content.append(heading);
     if (level === '초급') {
       const reading = document.createElement('iframe');
-      reading.src = '/4/?embedded=1';
+      reading.src = '/4/?embedded=1' + (guestMode ? '&mode=guest' : '');
       reading.title = '독해';
       reading.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
       content.append(reading);
