@@ -211,12 +211,12 @@ function blanks(a,fw){
    (t.post?'<span class="pn">'+esc(t.post)+'</span>':'');
  }).join('');
 }
-function itemId(s,gi,ii){return s.id+'-'+gi+'-'+ii}
+function itemId(s,gi,ii){return (s.cid?s.cid+'-':'')+s.id+'-'+gi+'-'+ii}
 
 function chap(id){for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].id===id)return CHAPTERS[i];return null}
 function load(c,cb){
  if(cache[c.id])return cb(cache[c.id]);
- xhr(c.file,function(d){cache[c.id]=d;cb(d)},function(){cb(null)});
+ xhr(c.file,function(d){if(d&&d.sections)each(d.sections,function(x){x.cid=c.id});cache[c.id]=d;cb(d)},function(){cb(null)});
 }
 function stats(secs){
  var t=0,d=0,o=0;
