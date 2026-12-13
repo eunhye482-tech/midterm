@@ -96,6 +96,15 @@ u{text-decoration:underline}
 .vin label{display:block;margin:8px 0;font-size:15px}
 .vin input[type=range]{width:100%;max-width:320px;display:block}
 .vin button{border:1px solid #e3e6ea;background:#fff;border-radius:10px;padding:8px 14px;min-height:44px;margin:8px 8px 0 0}
+.vh{font-weight:900;font-size:19px;margin:6px 0 2px;color:#11865a}
+.vtip{margin:0 0 12px;font-size:15px;color:#555b63}
+.vw{display:block;width:100%;text-align:left;border:1px solid #e3e6ea;background:#fff;border-radius:12px;padding:10px 14px;margin:0 0 8px;min-height:52px;line-height:1.45}
+.vw b{font-size:19px;color:#1a1c20;margin-right:10px}
+.vw .vm{color:#555b63;font-size:15.5px}
+.vw .ic{float:right;color:#0a84cf;margin-left:8px}
+.vw.pl{border-color:#0a84cf;background:#e3f3fd}
+.hidem .vw .vm{visibility:hidden}.hidem .vw.sh .vm{visibility:visible}
+.start{display:block;width:100%;background:#d6204f;color:#fff;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:900;min-height:52px;margin:16px 0}
 </style>
 </head>
 <body>
@@ -121,7 +130,7 @@ var CHAPTERS=[
   {id:'g2c14',grade:2,no:14,title:'관계사',file:'data/g2c14.json',audio:'audio/g2c14.json'},
   {id:'g2c15',grade:2,no:15,title:'접속사',file:'data/g2c15.json',audio:'audio/g2c15.json'},
   {id:'g2c16',grade:2,no:16,title:'전치사',file:'data/g2c16.json',audio:'audio/g2c16.json'},
-  {id:'g2c17',grade:2,no:17,title:'일치·도치·화법 & 속담'}
+  {id:'g2c17',grade:2,no:17,title:'일치·도치·화법 & 속담',file:'data/g2c17.json',audio:'audio/g2c17.json'}
 ];
 var NUM=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
 var app=document.getElementById('app'),back=document.getElementById('back');
@@ -216,7 +225,7 @@ function stats(secs){
 }
 function home(){
  back.style.display='none';curCh='g2c1';
- var h='<section class="hero"><h2>혼자서 푸는<br>중학 영문법</h2><p>객관식은 고르면 바로 채점해요. 주관식은 밑줄을 눌러 정답을 확인하고 원어민 발음을 들어 보세요.</p><div class="demo">'+blanks('I want to go.')+'</div></section><div class="gh">2학년</div>';
+ var h='<section class="hero"><h2>혼자서 푸는<br>중학 영문법</h2><p>PSS마다 나오는 단어를 먼저 외우고 문제로 넘어가요. 객관식은 고르면 바로 채점해요. 주관식은 밑줄을 눌러 정답을 확인하고 원어민 발음을 들어 보세요.</p><div class="demo">'+blanks('I want to go.')+'</div></section><div class="gh">2학년</div>';
  each(CHAPTERS,function(c){
   h+=c.file?'<button class="ch" data-ch="'+c.id+'"><b>Chapter '+c.no+' '+esc(c.title)+'</b><small id="p-'+c.id+'">불러오는 중…</small><div class="bar"><i id="b-'+c.id+'" style="width:0"></i></div></button>'
    :'<div class="ch off"><b>Chapter '+c.no+' '+esc(c.title)+'</b><small>준비 중</small></div>';
@@ -247,19 +256,47 @@ function section(cid,sid){
   if(!s){app.innerHTML='<p class="empty">찾을 수 없어요.</p>';return}
   curSec=s;
   back.style.display='';back.onclick=function(){location.hash=cid};
+  var vk='voc:'+cid+'-'+sid,hasV=s.vocab&&s.vocab.length;
+  if(hasV&&(!store[vk]||vocNow)){vocNow=false;return vocab(cid,sid,s,vk)}
   var h='<div class="pss">'+esc(s.title)+'</div>';
   if(s.concept&&s.concept.length)h+='<div class="cc"><button class="cct" id="cct">▸ 개념 정리 보기</button><ul id="ccl" style="display:none">'+map(s.concept,function(x){return '<li>'+mk(x)+'</li>'}).join('')+'</ul></div>';
-  h+='<div class="tools"><button id="wo" class="'+(wrongOnly?'on':'')+'">틀린 문제만</button><button id="rs">이 단원 다시 풀기</button></div><div id="list"></div>';
+  h+='<div class="tools">'+(hasV?'<button id="vb">📖 단어장 '+s.vocab.length+'개</button>':'')+'<button id="wo" class="'+(wrongOnly?'on':'')+'">틀린 문제만</button><button id="rs">이 단원 다시 풀기</button></div><div id="list"></div>';
   app.innerHTML=h;
   render();
   var cct=document.getElementById('cct');
   if(cct)cct.onclick=function(){var l=document.getElementById('ccl'),o=l.style.display==='none';l.style.display=o?'':'none';cct.innerHTML=(o?'▾':'▸')+' 개념 정리 보기'};
+  var vb=document.getElementById('vb');if(vb)vb.onclick=function(){vocNow=true;section(cid,sid)};
   document.getElementById('wo').onclick=function(){wrongOnly=!wrongOnly;setCls(this,'on',wrongOnly);render()};
   document.getElementById('rs').onclick=function(){
    if(this.getAttribute('data-c')){each(s.groups,function(g,gi){each(g.items,function(it,ii){delete store[itemId(s,gi,ii)]})});save();this.removeAttribute('data-c');this.innerHTML='이 단원 다시 풀기';render()}
    else{this.setAttribute('data-c','1');this.innerHTML='정말 지울까요? 한 번 더 누르세요'}
   };
  });
+}
+var vocNow=false,vocRun=0;
+function vocab(cid,sid,s,vk){
+ vocRun++;
+ var h='<div class="pss">'+esc(s.title)+'</div><div class="vh">단어 먼저 외우기 · '+s.vocab.length+'개</div><p class="vtip">이 PSS 문제에 나오는 단어예요. 단어를 누르면 원어민 발음으로 읽어 줘요. 다 외웠으면 \'뜻 가리기\'를 누르고, 뜻을 떠올린 뒤 단어를 눌러 확인해 보세요.</p>';
+ h+='<div class="tools"><button id="vall">▶ 모두 듣기</button><button id="vhide">뜻 가리기</button></div><div id="vlist">';
+ each(s.vocab,function(v){h+='<button class="vw" data-w="'+esc(v.w)+'"><span class="ic">🔊</span><b>'+esc(v.w)+'</b><span class="vm">'+esc(v.m)+'</span></button>'});
+ h+='</div><button class="start" id="vgo">'+(store[vk]?'문제 풀기 →':'다 외웠어요 · 문제 풀기 →')+'</button>';
+ app.innerHTML=h;
+ var hide=false;
+ document.getElementById('vhide').onclick=function(){hide=!hide;setCls(document.getElementById('vlist'),'hidem',hide);setCls(this,'on',hide);each($all(app,'.vw'),function(x){rmCls(x,'sh')});this.innerHTML=hide?'뜻 보이기':'뜻 가리기'};
+ document.getElementById('vall').onclick=function(){
+  var my=++vocRun,ws=$all(app,'.vw'),i=0,btn=this;
+  if(btn.getAttribute('data-on')){btn.removeAttribute('data-on');btn.innerHTML='▶ 모두 듣기';each(ws,function(x){rmCls(x,'pl')});return}
+  btn.setAttribute('data-on','1');btn.innerHTML='■ 멈추기';
+  (function nx(){
+   if(my!==vocRun||!document.getElementById('vlist'))return;
+   each(ws,function(x){rmCls(x,'pl')});
+   if(i>=ws.length){btn.removeAttribute('data-on');btn.innerHTML='▶ 모두 듣기';return}
+   var w=ws[i++];addCls(w,'pl');addCls(w,'sh');say(w.getAttribute('data-w'));
+   try{w.scrollIntoView({block:'center'})}catch(e){}
+   setTimeout(nx,1300+w.getAttribute('data-w').length*60);
+  })();
+ };
+ document.getElementById('vgo').onclick=function(){vocRun++;store[vk]=1;save();window.scrollTo(0,0);section(cid,sid)};
 }
 function render(){
  var s=curSec,list=document.getElementById('list'),out='';
@@ -324,6 +361,7 @@ function fullText(it){
 window.__fullText=fullText;window.__toks=toks;window.__akey=akey;
 document.addEventListener('click',function(e){
  var t=e.target;
+ var vw=closest(t,'.vw');if(vw){addCls(vw,'sh');say(vw.getAttribute('data-w'));return}
  var b=closest(t,'.bl');if(b){revealBlank(b);return}
  var sp=closest(t,'[data-say]');if(sp){say(sp.getAttribute('data-say'));return}
  var chb=closest(t,'[data-ch]');if(chb){location.hash=chb.getAttribute('data-ch');return}
