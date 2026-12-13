@@ -76,6 +76,15 @@ function render() {
         return;
       }
     }
+    if (level === '고등') {
+      const grammar = document.createElement('iframe');
+      grammar.src = '/midterm/grammar/high/index.html';
+      grammar.title = '고등 문법';
+      grammar.setAttribute('allow', 'autoplay');
+      grammar.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+      content.append(grammar);
+      return;
+    }
     const message = document.createElement('p');
     message.textContent = level === null ? '학습 단계를 선택하세요.'
       : level === '중등' && middleGrammarGrade === null ? '학년을 선택하세요.' : '학습 자료 준비 중';
