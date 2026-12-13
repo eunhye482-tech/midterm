@@ -58,6 +58,9 @@ u{text-decoration:underline}
 .op .mk{float:right;font-weight:900;margin-left:8px}
 .op.right .mk{color:#11865a}.op.wrong .mk{color:#d4262f}
 .why{display:block;font-size:14.5px;color:#555b63;margin-top:4px;white-space:normal}
+.wx{color:#c0392b;font-size:13px}
+.wbox{margin-top:6px;padding:8px 10px;background:#fff4f2;border-left:3px solid #e07a6a;border-radius:6px;font-size:15px;line-height:1.55}
+.wbox b{color:#c0392b}
 .inl{margin-top:10px}
 .inl .op{display:inline-block;width:auto;margin:0 8px 8px 0;padding-right:14px}
 .res{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:15px}
@@ -108,7 +111,8 @@ var CHAPTERS=[
  {id:'g2c4',grade:2,no:4,title:'수동태',file:'data/g2c4.json',audio:'audio/g2c4.json'},
  {id:'g2c5',grade:2,no:5,title:'명사와 관사',file:'data/g2c5.json',audio:'audio/g2c5.json'},
  {id:'g2c6',grade:2,no:6,title:'대명사',file:'data/g2c6.json',audio:'audio/g2c6.json'},
- {id:'g2c7',grade:2,no:7,title:'부정사'}
+ {id:'g2c7',grade:2,no:7,title:'부정사',file:'data/g2c7.json',audio:'audio/g2c7.json'},
+ {id:'g2c8',grade:2,no:8,title:'동명사'}
 ];
 var NUM=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
 var app=document.getElementById('app'),back=document.getElementById('back');
@@ -345,7 +349,7 @@ function grade(cd,it,sel,fresh){
   var isA=inArr(it.ans,i),isS=inArr(sel,i);
   if(isA)addCls(o,'right');else if(isS)addCls(o,'wrong');
   o.querySelector('.mk').innerHTML=isA?(isS?'✓ 정답':'정답'):(isS?'✗':'');
-  var w=o.querySelector('.why');if(w&&it.why[i])w.innerHTML=mk(it.why[i]);
+  var w=o.querySelector('.why');if(w&&it.why[i])w.innerHTML=(isA?'':'<b class="wx">✗ 오답 이유</b> ')+mk(it.why[i]);
  });
  addCls(cd,ok?'ok':'bad');
  var g=cd.querySelector('.go');if(g)g.parentNode.removeChild(g);
@@ -353,6 +357,7 @@ function grade(cd,it,sel,fresh){
  var r='<div class="res '+(ok?'ok':'bad')+'"><span class="t">'+(ok?'정답이에요! 👏':'아쉬워요. 정답은 '+mk(right)+(it.inline&&it.ans.length>1?' (둘 다 가능)':''))+'</span>';
  if(it.inline){var full=it.full||it.q.replace('( )',it.opts[ok?sel[0]:it.ans[0]]);r+='<div>'+mk(full)+'<button class="spk" data-say="'+esc(it.say||full)+'">🔊</button></div>'}
  if(it.ko)r+='<div class="ko">해석 · '+mk(it.ko)+'</div>';
+ if(it.inline&&!ok){var wl=[];each(it.opts,function(o,i){if(!inArr(it.ans,i)&&it.why&&it.why[i])wl.push('<div>✗ <b>'+esc(o)+'</b> → '+mk(it.why[i])+'</div>')});if(wl.length)r+='<div class="wbox"><b>오답 풀이</b>'+wl.join('')+'</div>'}
  if(it.exp)r+='<div class="ko">해설 · '+mk(it.exp)+'</div>';
  cd.querySelector('.resw').innerHTML=r+'</div>';
  if(fresh){store[cd.getAttribute('data-id')]={ok:ok,sel:sel};save()}
