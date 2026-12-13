@@ -68,7 +68,7 @@ function render() {
       }
       if (middleGrammarGrade === 2 || middleGrammarGrade === 3) {
         const grammar = document.createElement('iframe');
-        grammar.src = middleGrammarGrade === 2 ? '/midterm/grammar/middle2/index.html' : '/midterm/grammar/middle3.html';
+        grammar.src = middleGrammarGrade === 2 ? '/midterm/grammar/middle2/index.html' : '/midterm/grammar/middle3/index.html';
         grammar.title = '중등 ' + middleGrammarGrade + '학년 문법';
         grammar.setAttribute('allow', 'autoplay');
         grammar.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
