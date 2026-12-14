@@ -103,10 +103,10 @@ function render() {
         render();
       }, middleGrammarGrade === grade));
     }
-    if (middleGrammarGrade === 2) {
+    if (middleGrammarGrade === 2 || middleGrammarGrade === 3) {
       const writing = document.createElement('iframe');
-      writing.src = '/midterm/grammar/middle2-writing/index.html';
-      writing.title = '중등 2학년 영작';
+      writing.src = '/midterm/grammar/middle' + middleGrammarGrade + '-writing/index.html';
+      writing.title = '중등 ' + middleGrammarGrade + '학년 영작';
       writing.setAttribute('allow', 'autoplay');
       writing.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
       content.append(writing);
