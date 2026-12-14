@@ -232,7 +232,7 @@ function stats(secs){
 }
 function home(){
  back.style.display='none';curCh='hc1';
- var h='<section class="hero"><h2>혼자서 푸는<br>고등 영문법</h2><p>유닛마다 나오는 단어를 먼저 외우고 문제로 넘어가요. 객관식은 고르면 바로 채점해요. 주관식은 밑줄을 눌러 정답을 확인하고 원어민 발음을 들어 보세요.</p><div class="demo">'+blanks('I want to go.')+'</div></section><a href="../high-writing/index.html" style="display:block;background:#fff;border:2px solid #d6204f;color:#d6204f;border-radius:14px;padding:12px 16px;font-weight:900;text-decoration:none;margin:0 0 16px;text-align:center">✍️ 고등 영작 연습 (18단원 1,145문장)</a><div class="gh">고등</div>';
+ var h='<section class="hero"><h2>혼자서 푸는<br>고등 영문법</h2><p>유닛마다 나오는 단어를 먼저 외우고 문제로 넘어가요. 객관식은 고르면 바로 채점해요. 주관식은 밑줄을 눌러 정답을 확인하고 원어민 발음을 들어 보세요.</p><div class="demo">'+blanks('I want to go.')+'</div></section><a href="../high-writing/index.html" style="display:block;background:#fff;border:2px solid #d6204f;color:#d6204f;border-radius:14px;padding:12px 16px;font-weight:900;text-decoration:none;margin:0 0 16px;text-align:center">✍️ 고등 영작 연습 (18단원 1,386문장)</a><div class="gh">고등</div>';
  each(CHAPTERS,function(c){
   h+=c.file?'<button class="ch" data-ch="'+c.id+'"><b>Chapter '+c.no+' '+esc(c.title)+'</b><small id="p-'+c.id+'">불러오는 중…</small><div class="bar"><i id="b-'+c.id+'" style="width:0"></i></div></button>'
    :'<div class="ch off"><b>Chapter '+c.no+' '+esc(c.title)+'</b><small>준비 중</small></div>';
