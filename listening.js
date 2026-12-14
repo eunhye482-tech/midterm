@@ -9,7 +9,7 @@ if (guestMode) {
 const currentGrade = Number(document.documentElement.dataset.grade);
 const $=id=>document.getElementById(id);let menu='듣기',level='고등',exam=null,q=1,answers=Array(17).fill(0),started=0,result=null,student='';
 // 모의고사 > 초등에 보이는 초급 모의고사 회차 수 (mock/elementary/1 ~ N)
-const ELEM_MOCK_ROUNDS = 6;
+const ELEM_MOCK_ROUNDS = 10;
 let middleGrammarGrade = null;
 let mockGrade = null;
 function btn(text,fn,active=false,disabled=false){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=active?'active':'';b.disabled=disabled;return b}
