@@ -386,4 +386,18 @@ function show(examData, question) {
     box.append(sentence);
   }
 }
+// 맨 위 ENGLISH STUDY CENTER 제목을 누르면 문법 메뉴로 이동
+const homeTitle = document.querySelector('header h1');
+if (homeTitle) {
+  homeTitle.style.cursor = 'pointer';
+  homeTitle.title = '문법으로 이동';
+  homeTitle.onclick = () => {
+    if (!leave()) return;
+    menu = '문법';
+    level = null;
+    middleGrammarGrade = null;
+    mockGrade = null;
+    render();
+  };
+}
 render();
