@@ -309,8 +309,8 @@ function appendDictationBlank(line, answer, number) {
   const check = event => {
     event.stopPropagation();
     const typed = input.value.trim();
-    feedback.textContent = normalizeWord(typed) === normalizeWord(answer)
-      ? '정답' : '정답은 ' + answer;
+    // 빈칸에 정답이 바로 채워지므로 '정답은 …' 문구는 따로 보여 주지 않음
+    feedback.textContent = normalizeWord(typed) === normalizeWord(answer) ? '정답' : '';
     input.value = answer;
     playPronunciation(wordPronunciationPath(answer));
   };
