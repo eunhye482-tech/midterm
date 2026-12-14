@@ -92,6 +92,31 @@ function render() {
     content.append(message);
     return;
   }
+  if (menu === '쓰기' && level === '중등') {
+    const heading = document.createElement('h2');
+    heading.textContent = '쓰기';
+    content.append(heading);
+    for (const grade of [1, 2, 3]) {
+      $('grades').append(btn(grade + '학년', () => {
+        if (middleGrammarGrade === grade) return;
+        middleGrammarGrade = grade;
+        render();
+      }, middleGrammarGrade === grade));
+    }
+    if (middleGrammarGrade === 2) {
+      const writing = document.createElement('iframe');
+      writing.src = '/midterm/grammar/middle2-writing/index.html';
+      writing.title = '중등 2학년 영작';
+      writing.setAttribute('allow', 'autoplay');
+      writing.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+      content.append(writing);
+      return;
+    }
+    const message = document.createElement('p');
+    message.textContent = middleGrammarGrade === null ? '학년을 선택하세요.' : '학습 자료 준비 중';
+    content.append(message);
+    return;
+  }
   if (menu === '쓰기' && level === '고등') {
     const heading = document.createElement('h2');
     heading.textContent = '쓰기';
