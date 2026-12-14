@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>중3 영작 연습</title>
-<meta name="claude:search" content="중학교 2학년 영문법 17개 단원의 문장으로 하는 영작 연습 앱. 우리말 문장과 조건(문법 포인트, 주어진 단어, 단어 수)을 보고 영작한 뒤, 단어 수만큼 그어진 밑줄을 눌러 정답 단어와 발음을 확인한다. 유닛마다 문제에 나오는 단어를 먼저 외우는 단어장이 있다.">
+<title>중급 Level 3 영작 연습</title>
+<meta name="claude:search" content="중급 Level 3 영문법 17개 단원의 문장으로 하는 영작 연습 앱. 우리말 문장과 조건(문법 포인트, 주어진 단어, 단어 수)을 보고 영작한 뒤, 단어 수만큼 그어진 밑줄을 눌러 정답 단어와 발음을 확인한다. 유닛마다 문제에 나오는 단어를 먼저 외우는 단어장이 있다.">
 <style>
 html{color-scheme:light}
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
@@ -133,7 +133,7 @@ u{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><div class="hin"><h1><a href="#home">중3 영작 연습</a></h1><button class="hb" id="back" style="display:none">← 목록</button><button class="hb" id="vbtn">🔊 소리</button></div></header>
+<header><div class="hin"><h1><a href="#home">중급 Level 3 영작 연습</a></h1><button class="hb" id="back" style="display:none">← 목록</button><button class="hb" id="vbtn">🔊 소리</button></div></header>
 <div id="vp" class="vp" style="display:none"><div class="vin"><b>영어 읽어 주기</b><p>원어민 목소리로 미리 녹음한 소리를 들려줘요. 소리가 안 나면 기기의 무음(매너) 모드와 볼륨을 확인해 주세요.</p><label>말하기 속도 <input id="vrate" type="range" min="0.7" max="1.2" step="0.05"></label><button id="vtest">🔊 들어 보기</button><button id="vclose">닫기</button></div></div>
 <main id="app"><p class="empty">문제를 불러오는 중…</p></main>
 <script>
@@ -250,8 +250,8 @@ function stats(cid,units){
 }
 function home(){
  back.style.display='none';curCh='w1';
- var h='<section class="hero"><h2>혼자서 하는<br>중3 영작 연습</h2><p>우리말과 &lt;조건&gt;을 보고 영어 문장을 써요. 공책에 먼저 영작해 보고, 밑줄을 하나씩 눌러 정답 단어와 발음을 확인하세요. 밑줄은 단어 수만큼 있고 마침표와 쉼표는 미리 적혀 있어요. 다 맞혔으면 ⭕, 틀렸으면 ❌를 눌러 두면 틀린 문제만 다시 볼 수 있어요. 유닛마다 나오는 단어를 먼저 외우고 시작해요.</p><div class="demo"><div class="wr">'+cellsHtml("I want to go.")+'</div></div></section>';
- h+='<div class="gh">중3 영작 · 18단원</div>';
+ var h='<section class="hero"><h2>혼자서 하는<br>중급 Level 3 영작 연습</h2><p>우리말과 &lt;조건&gt;을 보고 영어 문장을 써요. 공책에 먼저 영작해 보고, 밑줄을 하나씩 눌러 정답 단어와 발음을 확인하세요. 밑줄은 단어 수만큼 있고 마침표와 쉼표는 미리 적혀 있어요. 다 맞혔으면 ⭕, 틀렸으면 ❌를 눌러 두면 틀린 문제만 다시 볼 수 있어요. 유닛마다 나오는 단어를 먼저 외우고 시작해요.</p><div class="demo"><div class="wr">'+cellsHtml("I want to go.")+'</div></div></section>';
+ h+='<div class="gh">중급 Level 3 영작 · 18단원</div>';
  each(CHAPTERS,function(c){
   h+='<button class="ch" data-ch="'+c.id+'"><b>Chapter '+c.no+' '+esc(c.title)+'</b><small id="p-'+c.id+'">불러오는 중…</small><div class="bar"><i id="b-'+c.id+'" style="width:0"></i></div></button>';
  });

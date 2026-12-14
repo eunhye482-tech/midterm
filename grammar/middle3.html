@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>중3 문법 · 문장의 기초</title><style>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>중급 Level 3 문법 · 문장의 기초</title><style>
 :root{color-scheme:light;--navy:#142b48;--blue:#1768bb;--ink:#172b45;--muted:#52677e;--line:#d8e3ef;--pale:#eef4fa}
 *{box-sizing:border-box}
 body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.6 system-ui,-apple-system,sans-serif}
@@ -457,7 +457,7 @@ function renderHome() {
   const heading = el("h1","","1단원 · 문장의 기초");
   heading.tabIndex = -1;
   const totalCorrect = Object.values(progress).filter(value=>value.correct).length;
-  top.append(el("p","path","문법 / 중등 / 3학년"),heading,
+  top.append(el("p","path","문법 / 중급 / Level 3"),heading,
     el("p","summary","문제 "+allQuestions+"개 · "+totalCorrect+"개 정답"));
   const categories = [
     ["의문문",sections.filter(s=>s.id.startsWith("1-"))],
