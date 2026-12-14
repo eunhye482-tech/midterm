@@ -9,19 +9,19 @@ def q(**k): Q.append(k)
 q(type="글의 목적", orig=18,
   stem="다음 글의 목적으로 가장 적절한 것은?",
   passage="""To All Students,
-I am Linda Hall, the librarian at Green Hill Middle School. Every winter break, many of you borrow books from our library. We are happy that you enjoy reading. However, last year more than fifty books did not come back on time, and other students could not read the books they wanted. This year, please return all of your books by Friday, December 20. If you need more time with a book, visit the front desk and ask us to keep it for you for one more week. This way, everyone can find the books they need. Thank you for helping us take care of our library.
+I am the librarian at Green Hill Middle School. Every winter break, many of you borrow books from our library. We are happy that you enjoy reading. However, last year more than fifty books did not come back on time, and other students could not read the books they wanted. This year, please return all of your books before the winter break begins. If you need more time with a book, visit the front desk and ask us to keep it for you for one more week. This way, everyone can find the books they need. Thank you for helping us take care of our library.
 Sincerely,
-Linda Hall""",
+The School Library""",
   choices=["겨울 방학 독서 프로그램을 홍보하려고","도서관 운영 시간 변경을 알리려고","빌린 책을 기한 안에 반납해 줄 것을 요청하려고","새로 들어온 도서 목록을 소개하려고","도서관 봉사 활동 참여를 권유하려고"],
   answer=3,
-  exp="글 중반 'please return all of your books by Friday, December 20'이 핵심입니다. 앞부분(작년에 책이 제때 돌아오지 않음)은 요청의 이유이고, 뒷부분(한 주 더 빌리는 방법)은 부가 안내입니다. ①은 'enjoy reading'을, ⑤는 'help'를 보고 고르기 쉬운 오답입니다. 목적 유형은 'However, … please'처럼 흐름이 바뀌는 지점 뒤에 답이 나오는 경우가 많습니다.")
+  exp="글 중반 'please return all of your books before the winter break begins'이 핵심입니다. 앞부분(작년에 책이 제때 돌아오지 않음)은 요청의 이유이고, 뒷부분(한 주 더 빌리는 방법)은 부가 안내입니다. ①은 'enjoy reading'을, ⑤는 'help'를 보고 고르기 쉬운 오답입니다. 목적 유형은 'However, … please'처럼 흐름이 바뀌는 지점 뒤에 답이 나오는 경우가 많습니다.")
 
 q(type="심경 변화", orig=19,
-  stem="다음 글에 드러난 Mia의 심경 변화로 가장 적절한 것은?",
-  passage="""Mia stood behind the stage and held her paper tightly. It was her turn to give a speech in front of the whole school. Her hands were cold, and her heart was beating fast. "What if I forget the words?" she thought. She looked out at the seats. So many faces looked back at her. Then she saw her grandmother in the front row. Her grandmother smiled and gave her a small wave. Mia took a deep breath and began to speak. Her voice was quiet at first, but it grew stronger. When she finished, the room was silent for a moment. Then everyone started to clap. Mia let out a long breath and smiled. It was finally over, and it went well.""",
+  stem="다음 글에 드러난 Mina의 심경 변화로 가장 적절한 것은?",
+  passage="""Mina stood behind the stage and held her paper tightly. It was her turn to give a speech in front of the whole school. Her hands were cold, and her heart beat fast. "What if I forget the words?" she thought. She looked out at the seats. So many faces looked back at her. Then she saw her grandmother in the front row. Her grandmother smiled and gave her a small wave. Mina took a deep breath and began to speak. Her voice was quiet at first, but it grew stronger. When she finished, the room was silent for a moment. Then everyone started to clap. Mina let out a long breath and smiled. It was finally over, and it went well.""",
   choices=["nervous → relieved","bored → excited","calm → worried","hopeful → disappointed","angry → sorry"],
   answer=1,
-  exp="앞부분의 'hands were cold', 'heart was beating fast', 'What if I forget the words?'는 긴장(nervous)을, 마지막의 'let out a long breath and smiled', 'it went well'은 안도(relieved)를 보여 줍니다. ③은 순서가 거꾸로 된 오답이고, ④는 앞만 그럴듯한 오답입니다. 심경 유형은 '처음 감정'과 '마지막 감정'의 단서를 각각 찾는 것이 핵심입니다.")
+  exp="앞부분의 'hands were cold', 'heart beat fast', 'What if I forget the words?'는 긴장(nervous)을, 마지막의 'let out a long breath and smiled', 'it went well'은 안도(relieved)를 보여 줍니다. ③은 순서가 거꾸로 된 오답이고, ④는 앞만 그럴듯한 오답입니다. 심경 유형은 '처음 감정'과 '마지막 감정'의 단서를 각각 찾는 것이 핵심입니다.")
 
 q(type="필자의 주장", orig=20,
   stem="다음 글에서 필자가 주장하는 바로 가장 적절한 것은?",
@@ -47,7 +47,7 @@ q(type="글의 주제", orig=23,
 q(type="글의 제목", orig=24,
   stem="다음 글의 제목으로 가장 적절한 것은?",
   passage="""A town may have a small festival that means a lot to the people who live there. Leaders may want more visitors to come. The visitors can spend money on food, travel, and places to stay, so a bigger festival helps local shops and brings in money for the town. But there can be a cost. The new festival may start to look like events people can find almost anywhere. It may tell less of the story that made the old event important. Some people may stop coming or start a smaller festival on their own. A larger stage helps more people hear the story, but it can also make the story easy to miss. Growth can be good for a town only if it doesn't take away what people came to share.""",
-  choices=["How to Bring More Visitors to Your Town","Bigger Festival, Smaller Story?","Local Shops: The Heart of Every Town","Why Old Festivals Should Never Change","The Best Food at Small Festivals"],
+  choices=["How to Bring More Visitors to Your Town","Bigger Festival, Smaller Story?","Local Shops: The Heart of Every Town","Why an Old Festival Should Never Change","The Best Food at a Small Festival"],
   answer=2,
   exp="축제가 커지면 돈과 방문객은 늘지만 축제의 원래 이야기(의미)는 작아질 수 있다는 글입니다. ②는 이를 대조와 물음표로 압축한 제목입니다. ①은 글의 앞부분만 반영했고, ④는 '절대 바뀌면 안 된다'로 지나치게 단정합니다. 최근 제목 유형은 이렇게 비유·대조·의문형 제목이 정답인 경우가 많습니다.")
 
@@ -62,25 +62,25 @@ q(type="도표 이해", orig=25,
 
 q(type="내용 불일치", orig=26,
   stem="Vitruvius에 관한 다음 글의 내용과 일치하지 않는 것은?",
-  passage="""Vitruvius was an architect and engineer in ancient Rome. He lived more than 2,000 years ago. As a young man, he served in the army of Julius Caesar, and he built machines for war. Later, he wrote a long work about building. It was made up of ten books. In it, he said that a good building should be strong, useful, and beautiful. He also believed that an architect should study many subjects, such as mathematics, history, and music. His work is the only complete book on building that has survived from ancient times. Many years later, Leonardo da Vinci made a famous drawing of the human body based on Vitruvius's ideas.""",
-  choices=["고대 로마의 건축가이자 기술자였다.","젊은 시절 군대에서 전쟁용 기계를 만들었다.","건축에 관한 글을 다섯 권으로 썼다.","건축가는 여러 과목을 공부해야 한다고 믿었다.","그의 생각은 Leonardo da Vinci의 그림에 영향을 주었다."],
+  passage="""Vitruvius was an architect and engineer in ancient Rome. He lived more than 2,000 years ago. As a young man, he served in the army, and he built machines for war. Later, he wrote a long work about building. It was made up of ten books. In it, he said that a good building should be strong, useful, and beautiful. He also believed that an architect should study many subjects, such as mathematics, history, and music. His work is the only complete book on building that has survived from ancient times. Many years later, a famous artist made a drawing of the human body based on his ideas.""",
+  choices=["고대 로마의 건축가이자 기술자였다.","젊은 시절 군대에서 전쟁용 기계를 만들었다.","건축에 관한 글을 다섯 권으로 썼다.","건축가는 여러 과목을 공부해야 한다고 믿었다.","그의 생각은 후대의 한 유명한 화가의 그림에 영향을 주었다."],
   answer=3,
   exp="'It was made up of ten books.'라고 했으므로 다섯 권이 아니라 열 권입니다. 내용 일치 유형의 선택지는 글의 순서대로 나오며, 오답은 숫자·순서·부정어를 살짝 바꾸어 만듭니다.")
 
 q(type="안내문 일치", orig=28,
-  stem="Spring Reading Camp에 관한 다음 안내문의 내용과 일치하는 것은?",
-  notice={"title":"Spring Reading Camp",
+  stem="Winter Reading Camp에 관한 다음 안내문의 내용과 일치하는 것은?",
+  notice={"title":"Winter Reading Camp",
           "lead":"Join us for a fun week of stories, games, and new friends!",
           "items":[["Who","Students from 10 to 13 years old"],
-                   ["When","March 23 – March 27, 10:00 – 14:00"],
+                   ["When","January 5 – January 9, 10:00 – 14:00"],
                    ["Where","City Library, Room 2"],
                    ["Activities",["Read a short book together and talk about it","Write and draw your own story","Act out a story with your friends on the last day"]],
                    ["Cost","$20 (Lunch is included.)"],
-                   ["Notes",["Only 30 students can join.","You must sign up online by March 16.","Bring your own water bottle."]]]},
+                   ["Notes",["Only 30 students can join.","You must sign up online by January 2.","Bring your own water bottle."]]]},
   passage="",
   choices=["10세 미만도 참가할 수 있다.","오후 4시까지 진행된다.","참가비에 점심 식사는 포함되지 않는다.","현장에서 바로 등록할 수 있다.","마지막 날에는 친구들과 이야기를 연극으로 표현한다."],
   answer=5,
-  exp="Activities의 'Act out a story with your friends on the last day'와 일치합니다. ① 10~13세 ② 오후 2시까지 ③ 점심 포함(Lunch is included) ④ 3월 16일까지 온라인 등록입니다. 안내문 유형은 선택지를 먼저 읽고, 대상·시간·비용·신청 방법을 표에서 하나씩 대조하면 빠릅니다.")
+  exp="Activities의 'Act out a story with your friends on the last day'와 일치합니다. ① 10~13세 ② 오후 2시까지 ③ 점심 포함(Lunch is included) ④ 1월 2일까지 온라인으로 등록해야 합니다. 안내문 유형은 선택지를 먼저 읽고, 대상·시간·비용·신청 방법을 표에서 하나씩 대조하면 빠릅니다.")
 
 q(type="어법", orig=29,
   stem="다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?",
