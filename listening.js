@@ -111,6 +111,23 @@ function render() {
         }, mockGrade === grade));
       }
     }
+    if (level === '초등') {
+      const rounds = [1];
+      if (!rounds.includes(mockGrade)) mockGrade = rounds[0];
+      for (const round of rounds) {
+        $('grades').append(btn('초급 ' + round + '회', () => {
+          if (mockGrade === round) return;
+          mockGrade = round;
+          render();
+        }, mockGrade === round));
+      }
+      const mock = document.createElement('iframe');
+      mock.src = '/midterm/mock/elementary/' + mockGrade + '/index.html' + (guestMode ? '?mode=guest' : '');
+      mock.title = '초급 모의고사 ' + mockGrade + '회';
+      mock.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+      content.append(mock);
+      return;
+    }
     const message = document.createElement('p');
     message.textContent = level === null ? '학습 단계를 선택하세요.'
       : level === '고등' && mockGrade === null ? '학년을 선택하세요.'
