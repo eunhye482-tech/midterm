@@ -49,9 +49,9 @@ function render() {
     const heading = document.createElement('h2');
     heading.textContent = '독해';
     content.append(heading);
-    if (level === '초급' || level === '고급') {
+    if (level === '초급' || level === '중급' || level === '고급') {
       const reading = document.createElement('iframe');
-      const readingPath = level === '고급' ? '/2/advanced/' : '/4/';
+      const readingPath = level === '고급' ? '/2/advanced/' : level === '중급' ? '/4/intermediate/' : '/4/';
       reading.src = readingPath + '?embedded=1' + (guestMode ? '&mode=guest' : '');
       reading.title = level + ' 독해';
       reading.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
