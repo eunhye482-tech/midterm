@@ -92,6 +92,18 @@ function render() {
     content.append(message);
     return;
   }
+  if (menu === '쓰기' && level === '고등') {
+    const heading = document.createElement('h2');
+    heading.textContent = '쓰기';
+    content.append(heading);
+    const writing = document.createElement('iframe');
+    writing.src = '/midterm/grammar/high-writing/index.html';
+    writing.title = '고등 영작';
+    writing.setAttribute('allow', 'autoplay');
+    writing.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+    content.append(writing);
+    return;
+  }
   if (menu !== '듣기' || level !== '고등') {
     content.textContent = '학습 자료 준비 중';
     return;
