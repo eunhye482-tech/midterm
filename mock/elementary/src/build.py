@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
 import json, re, html, sys, subprocess
 W = '/home/user/work/'
-OUT = sys.argv[1]  # output dir
-exam = json.load(open(W + 'exam1.json'))
-vocab = json.load(open(W + 'vocab1.json'))
+N = int(sys.argv[1])
+OUT = sys.argv[2]  # output dir
+exam = json.load(open(W + f'data/e{N}.json'))
+vocab = json.load(open(W + f'data/v{N}.json'))
 CIRC = ['', '①', '②', '③', '④', '⑤']
 
 # ---- web ----
 t = open(W + 'web_template.html').read()
 t = t.replace('__EXAM__', json.dumps(exam, ensure_ascii=False)).replace('__VOCAB__', json.dumps(vocab, ensure_ascii=False))
+t = t.replace('초급 모의고사 1회', f'초급 모의고사 {N}회').replace("KEY='elemMock1'", f"KEY='elemMock{N}'").replace('elementary-mock-1.pdf', f'elementary-mock-{N}.pdf').replace('초급모의고사1회', f'초급모의고사{N}회')
 open(OUT + '/index.html', 'w').write(t)
 
 # ---- print ----
@@ -111,7 +113,7 @@ h2{{font-family:'NanumGothic',sans-serif;font-size:13pt;border-bottom:2px solid 
 .omr{{border-collapse:collapse;font-family:'NanumGothic',sans-serif;font-size:10pt;margin:0 auto}} .omr td,.omr th{{border:1px solid #777;width:13mm;height:8mm;text-align:center}} .omr th{{background:#eee}}
 .ft{{font-family:'NanumGothic',sans-serif;font-size:8.5pt;color:#666;text-align:center;margin-top:4mm}}
 </style></head><body>
-<h1>초급 모의고사 1회</h1>
+<h1>초급 모의고사 {N}회</h1>
 <div class="subt">영어 읽기 영역 · 17문항 (수능 18~40번 유형) · 권장 시간 30분</div>
 <div class="guide"><b>이렇게 풀어요</b><ol style="margin:1mm 0 0;padding-left:5mm">
 <li>1쪽: 주요 단어 {len(vocab)}개를 먼저 외워요. 모두 초급 독해 지문에 나온 단어예요.</li>
@@ -131,5 +133,5 @@ h2{{font-family:'NanumGothic',sans-serif;font-size:13pt;border-bottom:2px solid 
 {key}
 {exps}
 </body></html>'''
-open(W + 'print.html', 'w').write(P)
+open(W + f'print{N}.html', 'w').write(P)
 print('ok')
