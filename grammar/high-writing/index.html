@@ -161,8 +161,8 @@ function xhr(url,ok,fail){
   r.send()}catch(e){fail()}
 }
 var store={};
-try{store=JSON.parse(localStorage.getItem('hw1210w')||'{}')||{}}catch(e){}
-function save(){try{localStorage.setItem('hw1210w',JSON.stringify(store))}catch(e){}}
+try{store=JSON.parse(localStorage.getItem('hw1210b')||'{}')||{}}catch(e){}
+function save(){try{localStorage.setItem('hw1210b',JSON.stringify(store))}catch(e){}}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 
 /* sound */
@@ -183,13 +183,26 @@ function say(t){
   try{
    if(window.speechSynthesis)speechSynthesis.cancel();
    if(!player)player=new Audio();
-   player.pause();
+   player.pause();player.onerror=null;
    player.src='data:audio/mpeg;base64,'+b;
    try{player.defaultPlaybackRate=rate;player.playbackRate=rate}catch(e){}
    var p=player.play();if(p&&p.then)p.then(null,function(){});
    return;
   }catch(e){}
  }
+ if(!window.EMB&&/^[A-Za-z']+$/.test(t)&&!say.nofile){
+  try{
+   if(window.speechSynthesis)speechSynthesis.cancel();
+   if(!player)player=new Audio();
+   player.pause();var done=false;
+   player.onerror=function(){if(done)return;done=true;say.nofile=true;say(t);say.nofile=false};
+   player.src='../../media/pronunciation/'+t.toLowerCase().replace(/'/g,'_')+'.mp3';
+   try{player.defaultPlaybackRate=rate;player.playbackRate=rate}catch(e){}
+   var p2=player.play();if(p2&&p2.then)p2.then(function(){done=true},function(){});
+   return;
+  }catch(e){}
+ }
+ if(player){player.onerror=null}
  var v=enVoice();
  if(!window.SpeechSynthesisUtterance||!window.speechSynthesis)return;
  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=rate;speechSynthesis.speak(u)}catch(e){}
@@ -213,36 +226,17 @@ function toks(a){
 }
 function cellsHtml(a){
  var h='';
- each(toks(a),function(t){
-  var wd=Math.max(2.6,t.w.length*0.72+1);
+ each(toks(a),function(t,i){
+  var wd=Math.max(2.4,t.w.length*0.66+0.8);
   h+='<span class="wd">';
   if(t.pre)h+='<span class="fx">'+esc(t.pre)+'</span>';
-  h+='<input class="lc" type="text" data-a="'+esc(t.w)+'" style="width:'+wd+'em" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="단어">';
+  h+='<button class="bl" data-w="'+esc(t.w)+'" style="min-width:'+wd+'em" aria-label="빈칸 '+(i+1)+'"><span class="w">'+esc(t.w)+'</span></button>';
   if(t.post)h+='<span class="fx">'+esc(t.post)+'</span>';
   h+='</span>';
  });
  return h;
 }
-function cells(cd){return $all(cd,'.lc')}
-function focusCell(list,i){if(i<0||i>=list.length)return;var c=list[i];try{c.focus()}catch(e){}}
-function same(v,a){return norm(v).replace(/^\s+|\s+$/g,'').toLowerCase()===norm(a).toLowerCase()}
-function bindCells(cd){
- var list=cells(cd);
- each(list,function(c,i){
-  c.oninput=function(){
-   rmCls(c,'r');rmCls(c,'x');rmCls(c,'h');
-   if(/\s/.test(c.value)){var p=c.value.split(/\s+/);c.value=p[0];if(c.value)focusCell(list,i+1)}
-  };
-  c.onkeydown=function(e){
-   var k=e.key||'',kc=e.keyCode;
-   if((k==='Backspace'||kc===8)&&!c.value){e.preventDefault();focusCell(list,i-1)}
-   else if(k==='Enter'||kc===13){e.preventDefault();var b=cd.querySelector('.chk');if(b)b.click()}
-  };
- });
-}
-function typed(cd){return map(cells(cd),function(c){return c.value}).join('\u0001')}
-function fill(cd,v){var p=v.split('\u0001');each(cells(cd),function(c,i){c.value=p[i]||''})}
-
+function blanksOf(cd){return $all(cd,'.bl')}
 function chap(id){for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].id===id)return CHAPTERS[i];return null}
 function load(c,cb){
  if(cache[c.id])return cb(cache[c.id]);
@@ -256,7 +250,7 @@ function stats(cid,units){
 }
 function home(){
  back.style.display='none';curCh='w1';
- var h='<section class="hero"><h2>혼자서 하는<br>고등 영작 연습</h2><p>우리말과 &lt;조건&gt;을 보고 영어 문장을 써요. 정답 단어 수만큼 밑줄이 있으니 밑줄 하나에 한 단어씩 써 넣으세요. 한 단어를 쓰고 띄어쓰기를 누르면 다음 밑줄로 넘어가요. 마침표와 쉼표는 미리 적혀 있어요. 유닛마다 나오는 단어를 먼저 외우고 시작해요.</p><div class="demo"><div class="wr">'+cellsHtml("I want to go.").replace(/<input /g,'<input tabindex="-1" readonly ')+'</div></div></section>';
+ var h='<section class="hero"><h2>혼자서 하는<br>고등 영작 연습</h2><p>우리말과 &lt;조건&gt;을 보고 영어 문장을 써요. 공책에 먼저 영작해 보고, 밑줄을 하나씩 눌러 정답 단어와 발음을 확인하세요. 밑줄은 단어 수만큼 있고 마침표와 쉼표는 미리 적혀 있어요. 다 맞혔으면 ⭕, 틀렸으면 ❌를 눌러 두면 틀린 문제만 다시 볼 수 있어요. 유닛마다 나오는 단어를 먼저 외우고 시작해요.</p><div class="demo"><div class="wr">'+cellsHtml("I want to go.")+'</div></div></section>';
  h+='<a class="link2" href="../high/index.html">📘 고등 영문법 자습으로 가기</a><div class="gh">고등 영작 · 18단원</div>';
  each(CHAPTERS,function(c){
   h+='<button class="ch" data-ch="'+c.id+'"><b>Chapter '+c.no+' '+esc(c.title)+'</b><small id="p-'+c.id+'">불러오는 중…</small><div class="bar"><i id="b-'+c.id+'" style="width:0"></i></div></button>';
@@ -330,49 +324,36 @@ function card(it,ii,id){
  h+='<div class="q">'+esc(it.ko)+'</div>';
  h+='<div class="cond"><b>&lt;조건&gt;</b><ol>'+map(it.c,function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></div>';
  h+='<div class="wr">'+cellsHtml(it.en)+'</div>';
- h+='<div class="wbtns"><button class="chk">채점하기</button><button class="hint">💡 첫 글자 힌트</button><button class="clr">지우기</button><button class="show">정답 보기</button></div><div class="out"></div></div>';
+ h+='<div class="wbtns"><button class="all">전체 정답 보기</button><button class="spk">🔊 문장 듣기</button><button class="hideall">다시 가리기</button></div>';
+ h+='<div class="sabtn"><button class="okb">⭕ 맞았어요</button><button class="badb">❌ 틀렸어요</button></div></div>';
  return h;
 }
 function render(){
  var u=curU,cid=curCid,list=document.getElementById('list'),out='';
  each(u.items,function(it,ii){var id=iid(cid,u,ii),r=store[id];if(wrongOnly&&!(r&&r.done&&!r.ok))return;out+=card(it,ii,id)});
  list.innerHTML=out||'<p class="empty">틀린 문제가 없어요. 잘했어요!</p>';
- each($all(list,'.it'),function(cd){bindCells(cd);restore(cd)});
+ each($all(list,'.it'),function(cd){restore(cd)});
 }
 function itemOf(cd){return curU.items[+cd.getAttribute('data-i')]}
-function grade(cd,shown){
- var it=itemOf(cd),list=cells(cd),wrong=0,empty=0;
- each(list,function(c){var a=c.getAttribute('data-a'),v=c.value;
-  rmCls(c,'r');rmCls(c,'x');
-  if(!v){empty++;addCls(c,'x')}else if(same(v,a))addCls(c,'r');else{wrong++;addCls(c,'x')}});
- var ok=!wrong&&!empty&&!shown;
- setCls(cd,'ok',ok);setCls(cd,'bad',!ok);
- var o=cd.querySelector('.out');
- o.innerHTML=(ok||shown)?'<div class="res '+(ok?'ok':'bad')+'"><span class="t">'+(ok?'⭕ 정답이에요!':'정답을 확인했어요. 지우기를 누르고 다시 써 보세요.')+'</span><div class="ansl">'+esc(it.en)+' <button class="spk" data-say="1">🔊 듣기</button></div></div>'
-  :'<div class="res bad"><span class="t">❌ 틀린 단어 '+(wrong+empty)+'개</span>빨간 칸을 고쳐서 다시 채점해 보세요. 모르겠으면 \'정답 보기\'를 누르세요.</div>';
- store[cd.getAttribute('data-id')]={done:1,ok:ok,v:typed(cd)};
- save();
- if(ok)say(it.en);
+function mark(cd,ok){
+ store[cd.getAttribute('data-id')]={done:1,ok:ok};save();restore(cd);
 }
 function restore(cd){
- var r=store[cd.getAttribute('data-id')];if(!r||!r.v)return;
- fill(cd,r.v);
- if(r.done){var it=itemOf(cd);each(cells(cd),function(c){var a=c.getAttribute('data-a'),v=c.value;addCls(c,v&&same(v,a)?'r':'x')});
-  setCls(cd,'ok',!!r.ok);setCls(cd,'bad',!r.ok);
-  cd.querySelector('.out').innerHTML=r.ok?'<div class="res ok"><span class="t">⭕ 정답이에요!</span><div class="ansl">'+esc(it.en)+' <button class="spk" data-say="1">🔊 듣기</button></div></div>':'<div class="res bad"><span class="t">❌ 지난번에 틀린 문제예요</span>빨간 칸을 고쳐서 다시 채점해 보세요.</div>'}
+ var r=store[cd.getAttribute('data-id')];
+ setCls(cd,'ok',!!(r&&r.done&&r.ok));setCls(cd,'bad',!!(r&&r.done&&!r.ok));
+ setCls(cd.querySelector('.okb'),'on',!!(r&&r.done&&r.ok));setCls(cd.querySelector('.badb'),'on',!!(r&&r.done&&!r.ok));
 }
 app.addEventListener('click',function(e){
  var t=e.target,b;
  if((b=closest(t,'.ch'))){var ch=b.getAttribute('data-ch'),s=b.getAttribute('data-s');if(ch)location.hash=ch;else if(s)location.hash=s;return}
  if((b=closest(t,'.vw'))){say(b.getAttribute('data-w'));addCls(b,'sh');return}
+ if((b=closest(t,'.bl'))){addCls(b,'sh');say(b.getAttribute('data-w'));return}
  var cd=closest(t,'.it');if(!cd)return;
- if(closest(t,'.chk'))return grade(cd,false);
  if(closest(t,'.spk'))return say(itemOf(cd).en);
- if(closest(t,'.clr')){each(cells(cd),function(c){c.value='';rmCls(c,'r');rmCls(c,'x');rmCls(c,'h')});rmCls(cd,'ok');rmCls(cd,'bad');cd.querySelector('.out').innerHTML='';focusCell(cells(cd),0);return}
- if(closest(t,'.hint')){
-  /* fill the first letter of every word */
-  each(cells(cd),function(c){if(!c.value){c.value=c.getAttribute('data-a').charAt(0);addCls(c,'h')}});return}
- if(closest(t,'.show')){each(cells(cd),function(c){c.value=c.getAttribute('data-a')});grade(cd,true);return}
+ if(closest(t,'.all')){each(blanksOf(cd),function(x){addCls(x,'sh')});say(itemOf(cd).en);return}
+ if(closest(t,'.hideall')){each(blanksOf(cd),function(x){rmCls(x,'sh')});return}
+ if(closest(t,'.okb'))return mark(cd,true);
+ if(closest(t,'.badb'))return mark(cd,false);
 },false);
 
 var vp=document.getElementById('vp');
