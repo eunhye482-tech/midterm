@@ -251,7 +251,7 @@ function stats(cid,units){
 function home(){
  back.style.display='none';curCh='w1';
  var h='<section class="hero"><h2>혼자서 하는<br>고등 영작 연습</h2><p>우리말과 &lt;조건&gt;을 보고 영어 문장을 써요. 공책에 먼저 영작해 보고, 밑줄을 하나씩 눌러 정답 단어와 발음을 확인하세요. 밑줄은 단어 수만큼 있고 마침표와 쉼표는 미리 적혀 있어요. 다 맞혔으면 ⭕, 틀렸으면 ❌를 눌러 두면 틀린 문제만 다시 볼 수 있어요. 유닛마다 나오는 단어를 먼저 외우고 시작해요.</p><div class="demo"><div class="wr">'+cellsHtml("I want to go.")+'</div></div></section>';
- h+='<a class="link2" href="../high/index.html">📘 고등 영문법 자습으로 가기</a><div class="gh">고등 영작 · 18단원</div>';
+ h+='<div class="gh">고등 영작 · 18단원</div>';
  each(CHAPTERS,function(c){
   h+='<button class="ch" data-ch="'+c.id+'"><b>Chapter '+c.no+' '+esc(c.title)+'</b><small id="p-'+c.id+'">불러오는 중…</small><div class="bar"><i id="b-'+c.id+'" style="width:0"></i></div></button>';
  });
