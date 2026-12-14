@@ -7,21 +7,21 @@ if (guestMode) {
   });
 }
 const currentGrade = Number(document.documentElement.dataset.grade);
-const $=id=>document.getElementById(id);let menu='듣기',level='고등',exam=null,q=1,answers=Array(17).fill(0),started=0,result=null,student='';
-// 모의고사 > 초등에 보이는 초급 모의고사 회차 수 (mock/elementary/1 ~ N)
+const $=id=>document.getElementById(id);let menu='듣기',level='고급',exam=null,q=1,answers=Array(17).fill(0),started=0,result=null,student='';
+// 모의고사 > 초급에 보이는 초급 모의고사 회차 수 (mock/elementary/1 ~ N)
 const ELEM_MOCK_ROUNDS = 10;
 let middleGrammarGrade = null;
 let mockGrade = null;
 function btn(text,fn,active=false,disabled=false){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=active?'active':'';b.disabled=disabled;return b}
 function nav(id,items,selected,fn){$(id).replaceChildren(...items.map(x=>btn(x,()=>fn(x),x===selected)))}
-function title(e){let [y,m]=e.date.split('-');return `${y}년 ${+m}월 고${currentGrade}${e.kind ? ' ' + e.kind : ''}`}
+function title(e){let [y,m]=e.date.split('-');return `${y}년 ${+m}월 Level ${currentGrade}${e.kind ? ' ' + e.kind : ''}`}
 function leave(){if(exam&&!result&&answers.some(Boolean)&&!confirm('작성 중인 답안을 버리고 이동할까요?'))return false;document.querySelector('audio')?.pause();stopPronunciation();exam=null;return true}
 function render() {
   nav('menu', ['문법', '독해', '말하기', '쓰기', '듣기', '모의고사'], menu, item => {
     if (leave()) {
       if (item !== menu) {
         if (item === '독해' || item === '문법' || item === '모의고사') level = null;
-        else if (menu === '독해' || menu === '문법' || menu === '모의고사') level = '고등';
+        else if (menu === '독해' || menu === '문법' || menu === '모의고사') level = '고급';
         middleGrammarGrade = null;
         mockGrade = null;
       }
@@ -30,7 +30,7 @@ function render() {
     }
   });
   const levels = menu === '독해' ? ['초급', '중급', '고급']
-    : menu === '모의고사' ? ['초등', '중등', '고등'] : ['초등', '중등', '고등', '성인'];
+    : menu === '모의고사' ? ['초급', '중급', '고급'] : ['초급', '중급', '고급', '성인'];
   nav('levels', levels, level, item => {
     if (leave()) {
       if (level !== item) {
@@ -67,9 +67,9 @@ function render() {
     const heading = document.createElement('h2');
     heading.textContent = '문법';
     content.append(heading);
-    if (level === '중등') {
+    if (level === '중급') {
       for (const grade of [1, 2, 3]) {
-        $('grades').append(btn(grade + '학년', () => {
+        $('grades').append(btn('Level ' + grade, () => {
           if (middleGrammarGrade === grade) return;
           middleGrammarGrade = grade;
           render();
@@ -78,17 +78,17 @@ function render() {
       if (middleGrammarGrade === 2 || middleGrammarGrade === 3) {
         const grammar = document.createElement('iframe');
         grammar.src = middleGrammarGrade === 2 ? '/midterm/grammar/middle2/index.html' : '/midterm/grammar/middle3/index.html';
-        grammar.title = '중등 ' + middleGrammarGrade + '학년 문법';
+        grammar.title = '중급 Level ' + middleGrammarGrade + ' 문법';
         grammar.setAttribute('allow', 'autoplay');
         grammar.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
         content.append(grammar);
         return;
       }
     }
-    if (level === '고등') {
+    if (level === '고급') {
       const grammar = document.createElement('iframe');
       grammar.src = '/midterm/grammar/high/index.html';
-      grammar.title = '고등 문법';
+      grammar.title = '고급 문법';
       grammar.setAttribute('allow', 'autoplay');
       grammar.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
       content.append(grammar);
@@ -96,7 +96,7 @@ function render() {
     }
     const message = document.createElement('p');
     message.textContent = level === null ? '학습 단계를 선택하세요.'
-      : level === '중등' && middleGrammarGrade === null ? '학년을 선택하세요.' : '학습 자료 준비 중';
+      : level === '중급' && middleGrammarGrade === null ? 'Level을 선택하세요.' : '학습 자료 준비 중';
     content.append(message);
     return;
   }
@@ -104,16 +104,16 @@ function render() {
     const heading = document.createElement('h2');
     heading.textContent = '모의고사';
     content.append(heading);
-    if (level === '고등') {
+    if (level === '고급') {
       for (const grade of [1, 2, 3]) {
-        $('grades').append(btn(grade + '학년', () => {
+        $('grades').append(btn('Level ' + grade, () => {
           if (mockGrade === grade) return;
           mockGrade = grade;
           render();
         }, mockGrade === grade));
       }
     }
-    if (level === '초등') {
+    if (level === '초급') {
       const rounds = Array.from({ length: ELEM_MOCK_ROUNDS }, (_, i) => i + 1);
       if (!rounds.includes(mockGrade)) mockGrade = rounds[0];
       for (const round of rounds) {
@@ -132,17 +132,17 @@ function render() {
     }
     const message = document.createElement('p');
     message.textContent = level === null ? '학습 단계를 선택하세요.'
-      : level === '고등' && mockGrade === null ? '학년을 선택하세요.'
-      : (level === '고등' ? '고' + mockGrade + ' ' : level + ' ') + '모의고사 준비 중';
+      : level === '고급' && mockGrade === null ? 'Level을 선택하세요.'
+      : (level === '고급' ? '고급 Level ' + mockGrade + ' ' : level + ' ') + '모의고사 준비 중';
     content.append(message);
     return;
   }
-  if (menu === '쓰기' && level === '중등') {
+  if (menu === '쓰기' && level === '중급') {
     const heading = document.createElement('h2');
     heading.textContent = '쓰기';
     content.append(heading);
     for (const grade of [1, 2, 3]) {
-      $('grades').append(btn(grade + '학년', () => {
+      $('grades').append(btn('Level ' + grade, () => {
         if (middleGrammarGrade === grade) return;
         middleGrammarGrade = grade;
         render();
@@ -151,35 +151,35 @@ function render() {
     if (middleGrammarGrade === 2 || middleGrammarGrade === 3) {
       const writing = document.createElement('iframe');
       writing.src = '/midterm/grammar/middle' + middleGrammarGrade + '-writing/index.html';
-      writing.title = '중등 ' + middleGrammarGrade + '학년 영작';
+      writing.title = '중급 Level ' + middleGrammarGrade + ' 영작';
       writing.setAttribute('allow', 'autoplay');
       writing.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
       content.append(writing);
       return;
     }
     const message = document.createElement('p');
-    message.textContent = middleGrammarGrade === null ? '학년을 선택하세요.' : '학습 자료 준비 중';
+    message.textContent = middleGrammarGrade === null ? 'Level을 선택하세요.' : '학습 자료 준비 중';
     content.append(message);
     return;
   }
-  if (menu === '쓰기' && level === '고등') {
+  if (menu === '쓰기' && level === '고급') {
     const heading = document.createElement('h2');
     heading.textContent = '쓰기';
     content.append(heading);
     const writing = document.createElement('iframe');
     writing.src = '/midterm/grammar/high-writing/index.html';
-    writing.title = '고등 영작';
+    writing.title = '고급 영작';
     writing.setAttribute('allow', 'autoplay');
     writing.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
     content.append(writing);
     return;
   }
-  if (menu !== '듣기' || level !== '고등') {
+  if (menu !== '듣기' || level !== '고급') {
     content.textContent = '학습 자료 준비 중';
     return;
   }
   for (const grade of [1, 2, 3]) {
-    $('grades').append(btn('고' + grade, () => {
+    $('grades').append(btn('Level ' + grade, () => {
       if (leave()) {
         if (grade !== currentGrade) location.href = '../grade' + grade + '/index.html';
         else render();
@@ -192,7 +192,7 @@ function render() {
   }
 
   const list = document.createElement('article');
-  list.innerHTML = `<h2>고${currentGrade} 영어 듣기평가</h2>
+  list.innerHTML = `<h2>고급 Level ${currentGrade} 영어 듣기평가</h2>
     <p class="muted">시험 연도와 월을 선택하세요. 총 ${EXAMS.length}회 · 각 17문항</p>`;
   content.append(list);
   const years = [...new Set(EXAMS.map(item => item.date.slice(0, 4)))].reverse();
