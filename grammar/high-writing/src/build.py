@@ -31,6 +31,9 @@ for n in range(1,19):
             c=[f'문법: {g}']
             if hard: c.append('주어진 단어를 활용할 것 (필요하면 형태를 바꿀 것): '+', '.join(hard))
             c.append(f'{cond.wcount(o["en"])}단어로 쓸 것'+(' (축약형은 한 단어로 셀 것)' if re.search(r"[A-Za-z]'[A-Za-z]",o['en']) else ''))
+            for tk in o['en'].split():
+                tw=re.sub(r'^[^A-Za-z0-9]+|[^A-Za-z0-9]+$','',tk.replace('’',"'")).lower()
+                if tw in A: aud[tw]=A[tw]
             k=o['en'].lower()
             if k in A: aud[k]=A[k]
             items.append({'ko':o['ko'],'en':o['en'],'c':c})
