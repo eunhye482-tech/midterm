@@ -44,7 +44,7 @@ function render() {
   $('grades').replaceChildren();
   const content = $('content');
   content.replaceChildren();
-  content.style.gridColumn = menu === '독해' ? '1 / -1' : '';
+  content.style.gridColumn = menu === '독해' || menu === '말하기' ? '1 / -1' : '';
   if (menu === '독해') {
     const heading = document.createElement('h2');
     heading.textContent = '독해';
@@ -135,6 +135,24 @@ function render() {
       : level === '고급' && mockGrade === null ? 'Level을 선택하세요.'
       : (level === '고급' ? '고급 Level ' + mockGrade + ' ' : level + ' ') + '모의고사 준비 중';
     content.append(message);
+    return;
+  }
+  if (menu === '말하기') {
+    const heading = document.createElement('h2');
+    heading.textContent = '말하기';
+    content.append(heading);
+    if (!level) {
+      const message = document.createElement('p');
+      message.textContent = '학습 단계를 선택하세요.';
+      content.append(message);
+      return;
+    }
+    const speaking = document.createElement('iframe');
+    speaking.src = '/midterm/speaking/index.html?embedded=1&level=' + encodeURIComponent(level);
+    speaking.title = level + ' 말하기';
+    speaking.setAttribute('allow', 'microphone; autoplay');
+    speaking.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+    content.append(speaking);
     return;
   }
   if (menu === '쓰기' && level === '중급') {
