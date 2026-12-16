@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id);let menu='듣기',level='고급',exam=nu
 // 모의고사 > 초급에 보이는 초급 모의고사 회차 수 (mock/elementary/1 ~ N)
 const ELEM_MOCK_ROUNDS = 10;
 // 말하기 페이지를 고칠 때마다 올려야 휴대폰에 저장된 예전 화면 대신 새 화면이 열려요
-const SPEAKING_VERSION = 'v2-1';
+const SPEAKING_VERSION = 'v2-2';
 let middleGrammarGrade = null;
 let mockGrade = null;
 function btn(text,fn,active=false,disabled=false){let b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=active?'active':'';b.disabled=disabled;return b}
