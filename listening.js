@@ -10,6 +10,8 @@ const currentGrade = Number(document.documentElement.dataset.grade);
 const $=id=>document.getElementById(id);let menu='듣기',level='고급',exam=null,q=1,answers=Array(17).fill(0),started=0,result=null,student='';
 // 모의고사 > 초급에 보이는 초급 모의고사 회차 수 (mock/elementary/1 ~ N)
 const ELEM_MOCK_ROUNDS = 20;
+// 모의고사 > 중급에 보이는 중급 모의고사 회차 수 (mock/intermediate/1 ~ N)
+const MID_MOCK_ROUNDS = 10;
 // 말하기 페이지를 고칠 때마다 올려야 휴대폰에 저장된 예전 화면 대신 새 화면이 열려요
 const SPEAKING_VERSION = 'v2-1';
 let middleGrammarGrade = null;
@@ -115,19 +117,21 @@ function render() {
         }, mockGrade === grade));
       }
     }
-    if (level === '초급') {
-      const rounds = Array.from({ length: ELEM_MOCK_ROUNDS }, (_, i) => i + 1);
+    if (level === '초급' || level === '중급') {
+      const total = level === '초급' ? ELEM_MOCK_ROUNDS : MID_MOCK_ROUNDS;
+      const folder = level === '초급' ? 'elementary' : 'intermediate';
+      const rounds = Array.from({ length: total }, (_, i) => i + 1);
       if (!rounds.includes(mockGrade)) mockGrade = rounds[0];
       for (const round of rounds) {
-        $('grades').append(btn('초급 ' + round + '회', () => {
+        $('grades').append(btn(level + ' ' + round + '회', () => {
           if (mockGrade === round) return;
           mockGrade = round;
           render();
         }, mockGrade === round));
       }
       const mock = document.createElement('iframe');
-      mock.src = '/midterm/mock/elementary/' + mockGrade + '/index.html' + (guestMode ? '?mode=guest' : '');
-      mock.title = '초급 모의고사 ' + mockGrade + '회';
+      mock.src = '/midterm/mock/' + folder + '/' + mockGrade + '/index.html' + (guestMode ? '?mode=guest' : '');
+      mock.title = level + ' 모의고사 ' + mockGrade + '회';
       mock.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
       content.append(mock);
       return;
