@@ -96,6 +96,7 @@ table.res td.o{color:#2e8b57;font-weight:800}
 table.res td.x{color:#d6204f;font-weight:800}
 .hidden{display:none!important}
 @media (max-width:560px){.ps,.box,.parts p,.sum{font-size:16px}.steps button{font-size:12.5px}.omr .cells button{width:26px;height:26px}}
+.notes{text-align:right;font:14px Georgia,serif;color:#444;margin:6px 2px 0}
 </style>
 </head>
 <body>
@@ -224,6 +225,7 @@ function qnode(q,i,graded){
   if(q.given)d.appendChild(el('div','box',esc(q.given)));
   if(q.passage)d.appendChild(el('div','ps',mark(q.passage,q.orig===29||q.orig===30)));
   if(q.parts)d.appendChild(el('div','parts',q.parts.map(function(p){return '<p><b>('+p[0]+')</b> '+esc(p[1])+'</p>'}).join('')));
+  if(q.notes)d.appendChild(el('div','notes',q.notes.map(function(n){return '* '+esc(n[0])+': '+esc(n[1])}).join('&nbsp;&nbsp; ')));
   if(q.summary){d.appendChild(el('div','sumarrow','↓'));d.appendChild(el('div','sum',mark(q.summary)))}
   var numOnly=q.choices[0]==='①';
   var o=el('div','opts'+(numOnly?' inline':'')+(EN_CHOICE[q.type]?' en':''));
