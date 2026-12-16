@@ -10,6 +10,8 @@ CIRC = ['', '①', '②', '③', '④', '⑤']
 # ---- web ----
 t = open(W + 'web_template.html').read()
 t = t.replace('__EXAM__', json.dumps(exam, ensure_ascii=False)).replace('__VOCAB__', json.dumps(vocab, ensure_ascii=False))
+RANGE = '수능 18~40번 유형' if N <= 10 else '수능 20~24·29~40번 유형'
+t = t.replace('수능 18~40번 유형', RANGE)
 t = t.replace('초급 모의고사 1회', f'초급 모의고사 {N}회').replace("KEY='elemMock1'", f"KEY='elemMock{N}'").replace('elementary-mock-1.pdf', f'elementary-mock-{N}.pdf').replace('초급모의고사1회', f'초급모의고사{N}회')
 open(OUT + '/index.html', 'w').write(t)
 
@@ -18,6 +20,7 @@ e = html.escape
 def mark(s, ul=False):
     s = e(s)
     s = re.sub(r'\{(\d)\|([^}]*)\}', lambda m: (f'<b class="cn">{CIRC[int(m[1])]}</b><u>{m[2]}</u>' if ul else f'<b class="cn">{CIRC[int(m[1])]}</b> {m[2]}'), s)
+    s = re.sub(r'\{_\|([^}]*)\}', r'<u>\1</u>', s)
     s = re.sub(r'\[\[(\d)\]\]', lambda m: f'<b class="cn">( {CIRC[int(m[1])]} )</b>', s)
     s = re.sub(r'&lt;&lt;([^&]*)&gt;&gt;', lambda m: (f'<b class="cn">{m[1]}</b><span class="blank s"></span>' if m[1] else '<span class="blank"></span>'), s)
     return s.replace('\n', '<br>')
@@ -50,7 +53,7 @@ def notice(n):
             s += f'<li><b>{e(k)}</b>: {e(v)}</li>'
     return s + '</ul></div>'
 
-EN = {'심경 변화', '글의 주제', '글의 제목', '빈칸 추론 (낱말)', '빈칸 추론 (구)', '요약문 완성'}
+EN = {'함축 의미', '심경 변화', '글의 주제', '글의 제목', '빈칸 추론 (낱말)', '빈칸 추론 (구)', '요약문 완성'}
 qs = []
 for i, q in enumerate(exam, 1):
     s = f'<div class="q"><div class="qh"><b>{i}.</b> {e(q["stem"])}</div>'
@@ -114,7 +117,7 @@ h2{{font-family:'NanumGothic',sans-serif;font-size:13pt;border-bottom:2px solid 
 .ft{{font-family:'NanumGothic',sans-serif;font-size:8.5pt;color:#666;text-align:center;margin-top:4mm}}
 </style></head><body>
 <h1>초급 모의고사 {N}회</h1>
-<div class="subt">영어 읽기 영역 · 17문항 (수능 18~40번 유형) · 권장 시간 30분</div>
+<div class="subt">영어 읽기 영역 · 17문항 ({RANGE}) · 권장 시간 30분</div>
 <div class="guide"><b>이렇게 풀어요</b><ol style="margin:1mm 0 0;padding-left:5mm">
 <li>1쪽: 주요 단어 {len(vocab)}개를 먼저 외워요. 모두 초급 독해 지문에 나온 단어예요.</li>
 <li>2쪽: 뜻을 가린 단어 테스트로 확인해요. 뜻 칸에 직접 써 보세요.</li>
