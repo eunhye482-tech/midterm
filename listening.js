@@ -1,4 +1,5 @@
-const guestMode = !document.querySelector('meta[name="midterm-account"]')?.content;
+// account/account.js 로 로그인한 학생이면 기록을 저장하고, 아니면 둘러보기(임시 저장)로 엽니다.
+const guestMode = !window.midtermAccount && !document.querySelector('meta[name="midterm-account"]')?.content;
 if (guestMode) {
   window.midtermGuestStorage = new Map();
   addEventListener('pagehide', () => window.midtermGuestStorage.clear());
@@ -7,7 +8,7 @@ if (guestMode) {
   });
 }
 const currentGrade = Number(document.documentElement.dataset.grade);
-const $=id=>document.getElementById(id);let menu='듣기',level='고급',exam=null,q=1,answers=Array(17).fill(0),started=0,result=null,student='';
+const $=id=>document.getElementById(id);let menu='듣기',level='고급',exam=null,q=1,answers=Array(17).fill(0),started=0,result=null,student=window.midtermAccount||'';
 // 모의고사 > 초급에 보이는 초급 모의고사 회차 수 (mock/elementary/1 ~ N)
 const ELEM_MOCK_ROUNDS = 20;
 // 모의고사 > 중급에 보이는 중급 모의고사 회차 수 (mock/intermediate/1 ~ N)
@@ -424,4 +425,5 @@ if (homeTitle) {
     render();
   };
 }
-render();
+// 로그인한 경우 서버의 학습 기록을 받아온 뒤에 화면을 그립니다.
+if (window.midtermReady) window.midtermReady.then(render); else render();
