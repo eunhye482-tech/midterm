@@ -1,16 +1,22 @@
 # -*- coding: utf-8 -*-
-import json, re, html, sys, subprocess
+import json, re, html, sys, subprocess, os
 W = '/home/user/work/'
 N = int(sys.argv[1])
 OUT = sys.argv[2]  # output dir
-exam = json.load(open(W + f'data/e{N}.json'))
-vocab = json.load(open(W + f'data/v{N}.json'))
+MID = os.environ.get('LEVEL') == 'mid'
+PFX = 'm' if MID else ''
+LV = '중급' if MID else '초급'
+exam = json.load(open(W + f'data/{PFX}e{N}.json'))
+vocab = json.load(open(W + f'data/{PFX}v{N}.json'))
 CIRC = ['', '①', '②', '③', '④', '⑤']
 
 # ---- web ----
 t = open(W + 'web_template.html').read()
 t = t.replace('__EXAM__', json.dumps(exam, ensure_ascii=False)).replace('__VOCAB__', json.dumps(vocab, ensure_ascii=False))
-t = t.replace('초급 모의고사 1회', f'초급 모의고사 {N}회').replace("KEY='elemMock1'", f"KEY='elemMock{N}'").replace('elementary-mock-1.pdf', f'elementary-mock-{N}.pdf').replace('초급모의고사1회', f'초급모의고사{N}회')
+RANGE = '수능 18~40번 유형' if (N <= 10 and not MID) else '수능 20~24·29~40번 유형'
+t = t.replace('수능 18~40번 유형', RANGE)
+SLUG = 'intermediate' if MID else 'elementary'
+t = t.replace('초급 모의고사 1회', f'{LV} 모의고사 {N}회').replace("KEY='elemMock1'", f"KEY='{'midMock' if MID else 'elemMock'}{N}'").replace('elementary-mock-1.pdf', f'{SLUG}-mock-{N}.pdf').replace('초급모의고사1회', f'{LV}모의고사{N}회').replace('모두 초급 독해 지문에 나온 단어이고', f'모두 {LV} 독해 지문에 나온 단어이고')
 open(OUT + '/index.html', 'w').write(t)
 
 # ---- print ----
@@ -18,6 +24,7 @@ e = html.escape
 def mark(s, ul=False):
     s = e(s)
     s = re.sub(r'\{(\d)\|([^}]*)\}', lambda m: (f'<b class="cn">{CIRC[int(m[1])]}</b><u>{m[2]}</u>' if ul else f'<b class="cn">{CIRC[int(m[1])]}</b> {m[2]}'), s)
+    s = re.sub(r'\{_\|([^}]*)\}', r'<u>\1</u>', s)
     s = re.sub(r'\[\[(\d)\]\]', lambda m: f'<b class="cn">( {CIRC[int(m[1])]} )</b>', s)
     s = re.sub(r'&lt;&lt;([^&]*)&gt;&gt;', lambda m: (f'<b class="cn">{m[1]}</b><span class="blank s"></span>' if m[1] else '<span class="blank"></span>'), s)
     return s.replace('\n', '<br>')
@@ -50,7 +57,7 @@ def notice(n):
             s += f'<li><b>{e(k)}</b>: {e(v)}</li>'
     return s + '</ul></div>'
 
-EN = {'심경 변화', '글의 주제', '글의 제목', '빈칸 추론 (낱말)', '빈칸 추론 (구)', '요약문 완성'}
+EN = {'함축 의미', '심경 변화', '글의 주제', '글의 제목', '빈칸 추론 (낱말)', '빈칸 추론 (구)', '요약문 완성'}
 qs = []
 for i, q in enumerate(exam, 1):
     s = f'<div class="q"><div class="qh"><b>{i}.</b> {e(q["stem"])}</div>'
@@ -59,6 +66,7 @@ for i, q in enumerate(exam, 1):
     if q.get('given'): s += f'<div class="box">{e(q["given"])}</div>'
     if q.get('passage'): s += f'<div class="ps">{mark(q["passage"], q["orig"] in (29, 30))}</div>'
     if q.get('parts'): s += ''.join(f'<p class="pt"><b>({a})</b> {e(b)}</p>' for a, b in q['parts'])
+    if q.get('notes'): s += '<div class="nt">' + ' &nbsp; '.join(f'* {e(a)}: {e(b)}' for a, b in q['notes']) + '</div>'
     if q.get('summary'): s += f'<div class="arrow">↓</div><div class="box">{mark(q["summary"])}</div>'
     if q['choices'][0] == '①':
         s += '<div class="ch inline">' + ''.join(f'<span>{c}</span>' for c in CIRC[1:]) + '</div>'
@@ -91,9 +99,9 @@ h2{{font-family:'NanumGothic',sans-serif;font-size:13pt;border-bottom:2px solid 
 .guide{{border:1px solid #444;padding:2mm 4mm;margin:0 0 4mm;font-family:'NanumGothic',sans-serif;font-size:9.5pt}}
 .guide li{{margin:1px 0}}
 .two{{display:flex;gap:6mm}} .two>*{{flex:1}}
-.vt{{border-collapse:collapse;width:100%;font-size:8.8pt}} .vt td{{white-space:nowrap}} .vt th,.vt td{{border:1px solid #999;padding:.5mm 2mm;height:4.6mm;line-height:1.2}}
+.vt{{border-collapse:collapse;width:100%;font-size:8.8pt}} .vt td{{white-space:nowrap}} .vt th,.vt td{{border:1px solid #999;padding:.2mm 2mm;height:4.3mm;line-height:1.15}}
 .vt th{{background:#eee;font-family:'NanumGothic',sans-serif}} .vt td.n{{width:7mm;text-align:center;color:#666;font-size:8.5pt}} .vt td.w{{font-weight:700;width:27mm;font-size:10pt}}
-.vt.tall td{{height:6.5mm}} .pb{{page-break-before:always}}
+.vt.tall td{{height:6mm}} .pb{{page-break-before:always}}
 .q{{break-inside:avoid;margin:0 0 9mm}}
 .qh{{font-family:'NanumMyeongjo',serif;font-weight:700;font-size:11pt;margin-bottom:2mm}}
 .ps{{font-size:11.5pt;line-height:1.75;text-align:justify}}
@@ -111,15 +119,16 @@ h2{{font-family:'NanumGothic',sans-serif;font-size:13pt;border-bottom:2px solid 
 .key{{border-collapse:collapse;width:100%;font-family:'NanumGothic',sans-serif;font-size:9.5pt;margin-bottom:5mm}} .key th,.key td{{border:1px solid #555;text-align:center;padding:1.3mm 0}} .key th{{background:#eee}}
 .ex{{margin:0 0 3.2mm;font-size:9.8pt;line-height:1.55;break-inside:avoid}} .ex b{{font-family:'NanumGothic',sans-serif}}
 .omr{{border-collapse:collapse;font-family:'NanumGothic',sans-serif;font-size:10pt;margin:0 auto}} .omr td,.omr th{{border:1px solid #777;width:13mm;height:8mm;text-align:center}} .omr th{{background:#eee}}
+.nt{{font-size:9.5pt;text-align:right;margin-top:1mm;font-family:'Liberation Serif','NanumMyeongjo',serif}}
 .ft{{font-family:'NanumGothic',sans-serif;font-size:8.5pt;color:#666;text-align:center;margin-top:4mm}}
 </style></head><body>
-<h1>초급 모의고사 {N}회</h1>
-<div class="subt">영어 읽기 영역 · 17문항 (수능 18~40번 유형) · 권장 시간 30분</div>
+<h1>{LV} 모의고사 {N}회</h1>
+<div class="subt">영어 읽기 영역 · 17문항 ({RANGE}) · 권장 시간 30분</div>
 <div class="guide"><b>이렇게 풀어요</b><ol style="margin:1mm 0 0;padding-left:5mm">
-<li>1쪽: 주요 단어 {len(vocab)}개를 먼저 외워요. 모두 초급 독해 지문에 나온 단어예요.</li>
+<li>1쪽: 주요 단어 {len(vocab)}개를 먼저 외워요. 모두 {LV} 독해 지문에 나온 단어예요.</li>
 <li>2쪽: 뜻을 가린 단어 테스트로 확인해요. 뜻 칸에 직접 써 보세요.</li>
 <li>3쪽부터: 모의고사 1~17번을 풀고, 마지막 쪽 답안표에 표시해요.</li>
-<li>채점은 맨 뒤의 정답과 해설로 하거나, 사이트(모의고사 &gt; 초등)에서 답만 골라 채점할 수 있어요.</li></ol></div>
+<li>채점은 맨 뒤의 정답과 해설로 하거나, 사이트(모의고사 &gt; {LV})에서 답만 골라 채점할 수 있어요.</li></ol></div>
 <h2>STEP 1 · 주요 단어 학습</h2>
 {vocab_html}
 <div class="pb"></div><h2>STEP 2 · 단어 테스트 (뜻을 써 보세요)</h2>
@@ -133,5 +142,5 @@ h2{{font-family:'NanumGothic',sans-serif;font-size:13pt;border-bottom:2px solid 
 {key}
 {exps}
 </body></html>'''
-open(W + f'print{N}.html', 'w').write(P)
+open(W + f'print{PFX}{N}.html', 'w').write(P)
 print('ok')
