@@ -1,5 +1,12 @@
 // 말하기 연습 데이터
 // 각 항목: ko = 한국어 문장, en = 영어 표현 3개
+// 상황·주제를 더 넣을 때는 speaking/data/ 에 파일을 추가하고 index.html 의 DATA_FILES 에 이름을 적으면 돼요.
+// 추가 파일 형식: S('초급', '상황 이름', [['한국어', '영어1', '영어2', '영어3'], ...]);
+function S(level, title, rows) {
+  (window.SPEAKING_DATA[level] = window.SPEAKING_DATA[level] || []).push({
+    title, items: rows.map(([ko, ...en]) => ({ ko, en })),
+  });
+}
 window.SPEAKING_DATA = {
   '초급': [
     { title: '식당', items: [
