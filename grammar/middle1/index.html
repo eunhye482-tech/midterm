@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>초급 영문법 자습</title>
+<title>중급 Level 1 영문법 자습</title>
 <meta name="claude:search" content="중학교 영문법 문제를 혼자 풀어 보는 자습 앱. 객관식은 고르는 즉시 채점되고 정답, 해석, 보기별 해설이 나온다. 주관식은 정답 단어 수만큼 밑줄이 있고, 밑줄을 누르면 단어가 나타나며 원어민 발음을 들려준다. 단원별 진도와 틀린 문제 다시 보기가 있는 문제집형 학습 앱.">
 <style>
 html{color-scheme:light}
@@ -109,7 +109,7 @@ u{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><div class="hin"><h1><a href="#home">초급 영문법 자습</a></h1><button class="hb" id="back" style="display:none">← 목록</button><button class="hb" id="vbtn">🔊 소리</button></div></header>
+<header><div class="hin"><h1><a href="#home">중급 Level 1 영문법 자습</a></h1><button class="hb" id="back" style="display:none">← 목록</button><button class="hb" id="vbtn">🔊 소리</button></div></header>
 <div id="vp" class="vp" style="display:none"><div class="vin"><b>영어 읽어 주기</b><p>원어민 목소리로 미리 녹음한 소리를 들려줘요. 소리가 안 나면 기기의 무음(매너) 모드와 볼륨을 확인해 주세요.</p><label>말하기 속도 <input id="vrate" type="range" min="0.7" max="1.2" step="0.05"></label><button id="vtest">🔊 들어 보기</button><button id="vclose">닫기</button></div></div>
 <main id="app"><p class="empty">문제를 불러오는 중…</p></main>
 <script>
@@ -223,7 +223,7 @@ function stats(secs){
 }
 function home(){
  back.style.display='none';curCh='g1c1';
- var h='<section class="hero"><h2>혼자서 푸는<br>초급 영문법</h2><p>PSS마다 나오는 단어를 먼저 외우고 문제로 넘어가요. 객관식은 고르면 바로 채점해요. 주관식은 밑줄을 눌러 정답을 확인하고 원어민 발음을 들어 보세요.</p><div class="demo">'+blanks('I want to go.')+'</div></section><div class="gh">초급</div>';
+ var h='<section class="hero"><h2>혼자서 푸는<br>중급 Level 1 영문법</h2><p>PSS마다 나오는 단어를 먼저 외우고 문제로 넘어가요. 객관식은 고르면 바로 채점해요. 주관식은 밑줄을 눌러 정답을 확인하고 원어민 발음을 들어 보세요.</p><div class="demo">'+blanks('I want to go.')+'</div></section><div class="gh">1학년</div>';
  each(CHAPTERS,function(c){
   h+=c.file?'<button class="ch" data-ch="'+c.id+'"><b>Chapter '+c.no+' '+esc(c.title)+'</b><small id="p-'+c.id+'">불러오는 중…</small><div class="bar"><i id="b-'+c.id+'" style="width:0"></i></div></button>'
    :'<div class="ch off"><b>Chapter '+c.no+' '+esc(c.title)+'</b><small>준비 중</small></div>';
