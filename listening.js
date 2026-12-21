@@ -89,6 +89,15 @@ function render() {
         return;
       }
     }
+    if (level === '초급') {
+      const grammar = document.createElement('iframe');
+      grammar.src = '/midterm/grammar/middle1/index.html';
+      grammar.title = '초급 문법';
+      grammar.setAttribute('allow', 'autoplay');
+      grammar.style.cssText = 'display:block;width:100%;height:80vh;border:0;border-radius:12px';
+      content.append(grammar);
+      return;
+    }
     if (level === '고급') {
       const grammar = document.createElement('iframe');
       grammar.src = '/midterm/grammar/high/index.html';
