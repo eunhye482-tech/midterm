@@ -1,0 +1,23 @@
+import sys; sys.path.insert(0, '/home/user/work/rounds')
+from mh import M
+m=M(30,'2024-3-09')
+m.ch(20,["정보를 퍼뜨리기 전에 출처와 근거를 확인해야 한다.","친구가 보낸 소식은 바로 공유해도 된다.","눈에 띄는 사진이 있으면 정확한 정보이다.","확인은 전문가에게만 맡기면 충분하다.","좋은 의도라면 거짓 정보도 해가 없다."],"공유 전에 확인하는 책임을 강조하는 글입니다.")
+m.ch(21,["being close to a community is not the same as joining its life","a long trip is all a researcher needs to know a culture","a single host can tell visitors every view in a village","watching from a distance shows more than talking with people","early researchers never traveled to the places they studied"],"가까이 있어도 생활에 참여하지 않으면 이해가 얕다는 뜻입니다.",last="A visit, in other words, may bring a researcher to the door while {_|leaving them on the veranda}.")
+m.ch(22,["도덕적 책임은 사회가 가르치고 전하는 언어와 규칙에서 생긴다.","느끼고 선택할 수 있으면 누구나 도덕적 책임을 진다.","개는 사람처럼 옳고 그름을 판단받아야 한다.","협력하는 성향은 가르쳐야만 처음 생긴다.","행동이 같으면 의미도 언제나 같다."],"협력 성향과 의무의 이해는 다르며 사회가 이를 가르칩니다.")
+m.ch(23,["why explaining ordinary events can solve strange ones","how to watch an eclipse without harming your eyes","the reason rare events are easier than common ones","stories people told to make objects fall faster","why physicists stopped studying falling objects"],"평범한 현상의 설명이 드문 현상까지 이해하게 합니다.")
+m.ch(24,["Offices That Keep Changing With Our Needs","The One Perfect Layout Has Been Found","Why Open Offices Are Always Better","Quiet Rooms Are Gone for Good","How Colors Decide Where People Work"],"필요에 따라 바뀌는 사무실 설계를 다룬 글입니다.")
+m.mark(29,[(1,"employed"),(2,"rose"),(5,"what"),(9,"to live"),(12,"where","which")],"뒤에 완전한 절(many people live)이 오므로 관계부사 where가 필요하며 which는 틀립니다.") if False else None
+m.mark(29,[(1,"employed"),(2,"rose"),(5,"what"),(9,"to live"),(12,"where","which")],"districts 뒤에 완전한 절이 오므로 관계부사 where가 필요하며 which는 틀립니다.")
+m.mark(30,[(1,"easier"),(3,"overlook"),(6,"explaining"),(11,"certain"),(15,"unexamined","confirmed")],"빠른 결정은 다른 설명을 '검토하지 않은(unexamined)' 채 두므로 confirmed는 틀립니다.")
+m.blank(31,18,"the insect is caught in the situation",["the moth is held by what it sees","the moth wants to sit near the light","bright light helps insects find home","insects choose to fly in wide circles","the lamp teaches moths to avoid walls"],"전등 주위를 도는 것은 상황에 갇힌 표시일 수 있습니다.")
+m.blank(32,16,"the goals of the people who invest in communications technology",["the aims of those who pay for the networks","the age of the students at every school","the color of the lines under the sea","the number of countries on a map","the speed at which news is printed"],"투자자의 목표와 이용 조건을 살펴야 합니다.")
+m.blank(33,19,"when nobody requires them to stay there",["while no one forces them to remain","as soon as they are told to leave","only if the square leads to a station","because buses never stop nearby","after they finish a count of steps"],"머무름이 선택일 때 장소의 질이 드러납니다.")
+m.blank(34,16,"relationships that can be difficult and valuable",["ties that are hard yet worth having","a life spent entirely away from others","the qualities hidden inside one person","the books about surviving by oneself","the rules a single adult makes alone"],"자아는 어렵지만 소중한 관계 속에서 발달합니다.")
+m.irr(35,4,[5,6,7,8],"Some museums close early on holidays so that the staff can rest.","딜러가 수집가를 돕는 방식에 관한 글로, 박물관 휴관은 무관합니다.") if False else None
+m.irr(35,4,[5,6,7,8],"Some shops close early on holidays so that the workers can rest.","딜러가 수집가를 돕는 방식에 관한 글로, 휴일 영업은 무관합니다.")
+m.order(36,[0,1],[2,3,4],[5,6],[7,8,9,10,11,12,13,14,15,16],"패턴에 맞는 새 지식과 큰 변화 → 유지하며 받아들이기 → 지도 사례와 정리입니다.")
+m.order(37,[0,1],[2,3,4],[5,6,7],[8,9,10,11,12,13,14,15,16,17],"필요 → 위험이 닿기 전 방어 → 회복과 예방의 구분 → 포식자 예와 정리입니다.")
+m.ins(38,6,"'It can then focus on objects' 문장의 It은 앞의 'the machine'을 받고, 뒤 블록 예가 이어집니다.")
+m.ins(39,6,"'The passage argues that this uncertainty' 문장의 this uncertainty는 앞의 예측 불확실성을 받고 뒤 관리자의 정보 필요가 이어집니다.")
+m.summ(40,"A limited set of sounds can <<(A)>> a large range of messages, so speakers need not learn a <<(B)>> call for each one.",[("support","separate"),("support","familiar"),("limit","separate"),("hide","single"),("remove","shared")],"제한된 소리의 조합이 많은 메시지를 만듭니다.")
+m.done(["reliable","accurate","source","claim","spread","dramatic","anthropologist","observe","host","engagement","veranda","moral","responsibility","duty","blame","praise","cooperate","eclipse","attraction","scale","granted","partition","cubicle","layout","revise","industry","empire","poverty","wage","crowded","intuitive","judgment","evidence","moth","misleading","confusing","destination","infrastructure","investment","investor","affordable","optional","pedestrian","attached","isolation","collector","dealer","auction","contact","adjustment","rethink","predator","defense","immune","anticipate","threat","robot","camera","uncertainty","forecast","sequence","signal","combine","message"])
